@@ -23,6 +23,37 @@ interface StaffRow {
  * /api/staff, which verifies the caller is owner/manager and
  * uses the service role to create auth accounts.
  */
+/**
+ * Access token for the staff API. Reads the persisted session from
+ * localStorage first: supabase.auth.getSession() can stall for a very
+ * long time behind a stuck token refresh on a slow network, which
+ * left this panel spinning forever. The localStorage read is instant
+ * and lock-free; getSession() is only a time-boxed fallback.
+ */
+async function getAccessToken(): Promise<string> {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i)
+      if (key && key.startsWith('sb-') && key.endsWith('-auth-token')) {
+        const parsed = JSON.parse(localStorage.getItem(key) ?? 'null') as
+          | { access_token?: string; currentSession?: { access_token?: string } }
+          | null
+        const token = parsed?.access_token ?? parsed?.currentSession?.access_token
+        if (typeof token === 'string' && token) return token
+      }
+    }
+  } catch { /* fall through to the client */ }
+  try {
+    const raced = await Promise.race([
+      supabase.auth.getSession(),
+      new Promise<null>(resolve => setTimeout(() => resolve(null), 5000)),
+    ])
+    return raced?.data?.session?.access_token ?? ''
+  } catch {
+    return ''
+  }
+}
+
 export default function StaffManager() {
   const { organization, role } = useAuth()
   const orgId = organization?.id ?? null
@@ -33,7 +64,7 @@ export default function StaffManager() {
   const [creating, setCreating] = useState(false)
 
   const callApi = useCallback(async (payload: Record<string, unknown>) => {
-    const { data: { session } } = await supabase.auth.getSession()
+    const accessToken = await getAccessToken()
     // The serverless API can be slow to wake (cold start) and a first
     // request may fail at the network level — retry those a couple of
     // times; the retry reaches a warm function and normally succeeds.
@@ -48,7 +79,7 @@ export default function StaffManager() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            access_token: session?.access_token ?? '',
+            access_token: accessToken,
             organization_id: orgId,
             ...payload,
           }),
