@@ -65,7 +65,9 @@ export default function StockLedgerPage() {
         query = query.eq('menu_item_id', filterItem)
       }
 
-      let { data, error } = await query
+      const firstResult = await query
+      let data = firstResult.data
+      const error = firstResult.error
 
       if (error) {
         let fallback = getStockMovementsFallbackQuery(orgId)

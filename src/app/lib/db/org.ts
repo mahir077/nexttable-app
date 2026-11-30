@@ -3,7 +3,7 @@ import { supabase, ensureSession } from '@/lib/supabase-client'
 export async function fetchOrganizationById(orgId: string) {
   return supabase
     .from('organizations')
-    .select('id, name')
+    .select('id, name, display_name')
     .eq('id', orgId)
     .single()
 }

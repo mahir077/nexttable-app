@@ -29,6 +29,7 @@ interface Order {
   created_at: string
   table_id?: string | null
   order_type?: string
+  channel?: string | null
   rejection_reason?: string | null
   rejected_at?: string | null
 }
@@ -46,7 +47,7 @@ interface OrderItem {
 type OrderType = 'dine-in' | 'takeaway' | 'online' | 'event'
 
 // Reject order feature – off for now (can re-enable later)
-const REJECT_ORDER_ENABLED = false
+const REJECT_ORDER_ENABLED = true
 
 interface EditLineItem {
   menu_item_id: string
@@ -306,7 +307,7 @@ export default function KitchenPage() {
           <div class="divider"></div>
           
           <div class="items">
-            ${orderData.items.map((item: any) => `
+            ${orderData.items.map((item: { name: string; quantity: number; price: number; notes?: string | null }) => `
               <div class="item-row">
                 <span class="item-qty">${item.quantity}×</span>
                 <span class="item-name">${item.name}</span>
@@ -719,6 +720,16 @@ export default function KitchenPage() {
 
       if (error) throw error
 
+      // A rejected dine-in order must free its table again
+      const rejected = orders.find(o => o.id === rejectOrderId)
+      if (rejected?.table_id) {
+        await supabase
+          .from('tables')
+          .update({ status: 'available' })
+          .eq('id', rejected.table_id)
+          .eq('organization_id', orgId)
+      }
+
       showToast('✅ Order rejected', 'success')
 
       setShowRejectModal(false)
@@ -763,6 +774,9 @@ export default function KitchenPage() {
             <span className="text-base font-black text-slate-900 truncate min-w-0 tabular-nums">
               {order.order_number}
             </span>
+            {order.channel === 'foodpanda' && (
+              <span className="flex-shrink-0 px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 text-[11px] font-black">🐼 FOODPANDA</span>
+            )}
             {getStatusBadge(order.status)}
           </div>
           <div className="text-xs font-bold text-slate-600 mb-1 uppercase tracking-wide">
@@ -858,7 +872,7 @@ export default function KitchenPage() {
         <div className="flex items-center gap-4">
           <BackButton />
           <div>
-            <h1 className="text-3xl lg:text-4xl font-brand font-black tracking-tight">🍳 Kitchen</h1>
+            <h1 className="text-3xl lg:text-4xl font-display font-bold tracking-wide">🍳 Kitchen</h1>
             <p className="text-slate-400 text-sm mt-0.5">
             {orders.length} active · Pending {pendingOrders.length} · Ready {readyOrders.length}
             </p>

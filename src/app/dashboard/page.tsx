@@ -289,7 +289,7 @@ export default function DashboardPage() {
       setTables(prevTables =>
         prevTables.map(table =>
           table.id === tableId
-            ? { ...table, status: newStatus as any }
+            ? { ...table, status: newStatus as (typeof table)['status'] }
             : table
         )
       )
@@ -487,7 +487,7 @@ export default function DashboardPage() {
     <div className="flex h-screen bg-white overflow-hidden">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="flex-1 flex flex-col overflow-hidden bg-white">
+      <div className="flex-1 flex flex-col overflow-hidden bg-[#faf7f1]">
         {/* Header - compact on mobile */}
         <header className="bg-white border-b border-slate-100 px-4 sm:px-5 md:px-6 lg:px-8 py-3 sm:py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 min-w-0">
@@ -501,7 +501,7 @@ export default function DashboardPage() {
               </svg>
             </button>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg md:text-xl font-semibold text-slate-800 truncate">{organization ? (organization.display_name || organization.name || restaurantName || 'Restaurant') : (restaurantName || 'Restaurant')}</h1>
+              <h1 className="text-base sm:text-lg md:text-xl font-display font-bold text-slate-800 truncate tracking-wide">{organization ? (organization.display_name || organization.name || restaurantName || 'Restaurant') : (restaurantName || 'Restaurant')}</h1>
               <p className="text-xs text-slate-400 hidden sm:block">{currentDate}</p>
             </div>
           </div>
@@ -513,25 +513,25 @@ export default function DashboardPage() {
         </header>
 
         {/* Main Content - row by row, responsive: mobile → tablet → PC */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 md:p-6 lg:p-8 bg-white">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 md:p-6 lg:p-8 bg-[#faf7f1]">
           <div className="w-full space-y-8 md:space-y-10">
             {/* Row 1: Today stats */}
             <section>
               <h2 className="text-xs font-semibold text-slate-600 uppercase tracking-widest mb-3 sm:mb-4">Today</h2>
               <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-                <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-100 shadow-sm">
+                <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#e9dfc9] shadow-[0_2px_14px_rgba(120,90,20,0.07)]">
                   <div className="text-xs text-slate-500 font-black uppercase">Daily Sale</div>
                   <div className="text-lg sm:text-xl md:text-2xl font-black text-slate-900 font-brand mt-0.5">৳{todayStats.totalRevenue.toLocaleString()}</div>
                 </div>
-                <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-100 shadow-sm">
+                <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#e9dfc9] shadow-[0_2px_14px_rgba(120,90,20,0.07)]">
                   <div className="text-xs text-slate-500 font-black uppercase">Orders</div>
                   <div className="text-lg sm:text-xl md:text-2xl font-black text-slate-900 font-brand mt-0.5">{todayStats.totalOrders}</div>
                 </div>
-                <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-100 shadow-sm">
+                <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#e9dfc9] shadow-[0_2px_14px_rgba(120,90,20,0.07)]">
                   <div className="text-xs text-slate-500 font-black uppercase">Weekly</div>
                   <div className="text-lg sm:text-xl md:text-2xl font-black text-slate-900 font-brand mt-0.5">৳{weeklyRevenue.toLocaleString()}</div>
                 </div>
-                <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-100 shadow-sm">
+                <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#e9dfc9] shadow-[0_2px_14px_rgba(120,90,20,0.07)]">
                   <div className="text-xs text-slate-500 font-black uppercase">Avg Order</div>
                   <div className="text-lg sm:text-xl md:text-2xl font-black text-slate-900 font-brand mt-0.5">৳{todayStats.totalOrders > 0 ? (todayStats.totalRevenue / todayStats.totalOrders).toFixed(0) : '0'}</div>
                 </div>

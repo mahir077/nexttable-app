@@ -181,12 +181,12 @@ export default function OrdersPage() {
   const avgOrder = totalOrders > 0 ? totalRevenue / totalOrders : 0
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6">
+    <div className="min-h-screen bg-[#faf7f1] p-6">
       {/* Header */}
       <div className="mb-6 flex items-center gap-4">
         <BackButton />
         <div>
-          <h1 className="text-3xl font-brand font-black text-slate-900">📋 ORDERS</h1>
+          <h1 className="text-3xl font-display font-bold tracking-wide text-slate-900">📋 ORDERS</h1>
           <p className="text-slate-600">Order history & management</p>
         </div>
       </div>
@@ -422,7 +422,7 @@ export default function OrdersPage() {
             <div className="mb-6">
               <h3 className="text-lg font-bold text-slate-900 mb-3">Order Items</h3>
               <div className="space-y-2">
-                {selectedOrder.order_items.map((item: any, index: number) => (
+                {selectedOrder.order_items.map((item: { menu_item: { name: string; name_bangla?: string | null }; quantity: number; price: number }, index: number) => (
                   <div key={index} className="flex justify-between py-2 border-b border-slate-200">
                     <div className="flex-1">
                       <div className="font-semibold text-slate-900">{item.menu_item.name}</div>

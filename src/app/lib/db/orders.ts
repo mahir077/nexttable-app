@@ -16,7 +16,7 @@ export async function updateOrderStatus(
 
 export async function createOrder<
   TPayload extends Record<string, unknown> = Record<string, unknown>,
-  TRow = any
+  TRow = Record<string, unknown>
 >(payload: TPayload) {
   return supabase
     .from('orders')
@@ -98,7 +98,7 @@ export async function fetchActiveOrdersByTables(
   statuses: string[]
 ) {
   if (!tableIds.length || !statuses.length) {
-    return { data: [] as any[], error: null }
+    return { data: [] as Array<{ table_id: string | null; status: string; total: number }>, error: null }
   }
 
   return supabase
@@ -116,7 +116,7 @@ export async function fetchOrdersForTablesMerge(
   statuses: string[]
 ) {
   if (!tableIds.length || !statuses.length) {
-    return { data: [] as any[], error: null }
+    return { data: [] as Array<{ id: string }>, error: null }
   }
 
   return supabase

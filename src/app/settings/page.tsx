@@ -8,6 +8,8 @@ import BackButton from '@/components/BackButton'
 import Toast from '@/components/Toast'
 import { useToast } from '@/hooks/useToast'
 import { ensureSession } from '@/lib/supabase-client'
+import StaffManager from '@/components/StaffManager'
+import IntegrationsPanel from '@/components/IntegrationsPanel'
 import {
   fetchOrganizationById,
   fetchRestaurantSettingsForOrg,
@@ -69,7 +71,7 @@ export default function SettingsPage() {
     }
   }, [organization])
 
-  const [activeTab, setActiveTab] = useState<'restaurant' | 'tables' | 'printer' | 'invoice'>('restaurant')
+  const [activeTab, setActiveTab] = useState<'restaurant' | 'tables' | 'printer' | 'invoice' | 'staff' | 'integrations'>('restaurant')
   
   // Restaurant info state
   const [restaurantInfo, setRestaurantInfo] = useState({
@@ -174,7 +176,7 @@ export default function SettingsPage() {
       const { data: orgResp, error: orgError } = await Promise.race([
         fetchOrganizationById(effectiveOrgId),
         timeout(25000)
-      ]) as any
+      ]) as Awaited<ReturnType<typeof fetchOrganizationById>>
 
       if (signal?.aborted) return
       if (orgResp && !orgError) {
@@ -190,7 +192,7 @@ export default function SettingsPage() {
       const { data: settingsData, error: settingsError } = await Promise.race([
         fetchRestaurantSettingsForOrg(effectiveOrgId),
         timeout(25000)
-      ]) as any
+      ]) as Awaited<ReturnType<typeof fetchRestaurantSettingsForOrg>>
 
       if (signal?.aborted) return
       console.log('settingsData result', settingsData, settingsError)
@@ -599,12 +601,12 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 lg:p-6">
+    <div className="min-h-screen bg-[#faf7f1] p-4 lg:p-6">
       {/* Header */}
       <div className="mb-6 flex items-center gap-4">
         <BackButton />
         <div>
-          <h1 className="text-3xl lg:text-4xl font-brand font-black text-slate-900 mb-1">⚙️ SETTINGS</h1>
+          <h1 className="text-3xl lg:text-4xl font-display font-bold tracking-wide text-slate-900 mb-1">⚙️ SETTINGS</h1>
           <p className="text-slate-600 text-sm">Manage your restaurant configuration</p>
         </div>
       </div>
@@ -677,8 +679,36 @@ export default function SettingsPage() {
           >
             🧾 Invoice
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('staff')}
+            className={`px-6 py-4 whitespace-nowrap rounded-xl font-bold transition-all ml-1 ${
+              activeTab === 'staff'
+                ? 'bg-slate-900 text-white shadow-lg'
+                : 'bg-white text-slate-700 border-2 border-slate-200 hover:border-slate-300'
+            }`}
+          >
+            👥 Staff
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('integrations')}
+            className={`px-6 py-4 whitespace-nowrap rounded-xl font-bold transition-all ml-1 ${
+              activeTab === 'integrations'
+                ? 'bg-slate-900 text-white shadow-lg'
+                : 'bg-white text-slate-700 border-2 border-slate-200 hover:border-slate-300'
+            }`}
+          >
+            🐼 Integrations
+          </button>
         </div>
       </div>
+
+      {/* Staff Tab */}
+      {activeTab === 'staff' && <StaffManager />}
+
+      {/* Integrations Tab */}
+      {activeTab === 'integrations' && <IntegrationsPanel />}
 
       {/* Restaurant Info Tab */}
       {activeTab === 'restaurant' && (

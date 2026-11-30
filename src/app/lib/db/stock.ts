@@ -70,7 +70,7 @@ export async function insertBazaarStockMovement(
   payload: BazaarStockPayload,
   movementDate?: string
 ) {
-  let insertPayload: BazaarStockPayload & { movement_date?: string } = {
+  const insertPayload: BazaarStockPayload & { movement_date?: string } = {
     ...payload,
   }
 

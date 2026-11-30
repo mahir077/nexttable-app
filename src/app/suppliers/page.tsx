@@ -145,13 +145,13 @@ export default function SuppliersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-3 lg:p-6">
+    <div className="min-h-screen bg-[#faf7f1] p-3 lg:p-6">
       {/* Header */}
       <div className="mb-4 lg:mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3 lg:gap-4">
           <BackButton />
           <div>
-            <h1 className="text-2xl lg:text-4xl font-brand font-black text-slate-900">🏢 SUPPLIERS</h1>
+            <h1 className="text-2xl lg:text-4xl font-display font-bold tracking-wide text-slate-900">🏢 SUPPLIERS</h1>
             <p className="text-xs lg:text-sm text-slate-600">Manage your suppliers</p>
           </div>
         </div>

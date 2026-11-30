@@ -131,13 +131,13 @@ export default function ReservationsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-3 sm:p-4 lg:p-6">
+    <div className="min-h-screen bg-[#faf7f1] p-3 sm:p-4 lg:p-6">
       {/* Header - mobile friendly */}
       <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3 sm:gap-4 min-w-0">
           <BackButton />
           <div className="min-w-0">
-            <h1 className="text-xl sm:text-3xl lg:text-4xl font-brand font-black text-slate-900 truncate">📅 RESERVATIONS</h1>
+            <h1 className="text-xl sm:text-3xl lg:text-4xl font-display font-bold tracking-wide text-slate-900 truncate">📅 RESERVATIONS</h1>
             <p className="text-xs sm:text-sm text-slate-600">Table booking</p>
           </div>
         </div>

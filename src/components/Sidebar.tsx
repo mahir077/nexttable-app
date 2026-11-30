@@ -13,7 +13,7 @@ interface SidebarProps {
 export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false)
   const pathname = usePathname()
-  const { user, organization, organizations, switchOrganization, signOut } = useAuth()
+  const { user, role, organization, organizations, switchOrganization, signOut } = useAuth()
   const [showOrgSwitcher, setShowOrgSwitcher] = useState(false)
   const [savedRestaurantName, setSavedRestaurantName] = useState('')
 
@@ -48,6 +48,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/dashboard',
+      roles: ['owner', 'manager', 'cashier', 'waiter', 'kitchen', 'staff'],
       active: pathname === '/dashboard'
     },
     {
@@ -58,6 +59,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/pos',
+      roles: ['owner', 'manager', 'cashier', 'waiter', 'staff'],
       active: pathname === '/pos'
     },
     {
@@ -68,6 +70,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/kitchen',
+      roles: ['owner', 'manager', 'cashier', 'waiter', 'kitchen', 'staff'],
       active: pathname === '/kitchen'
     },
     {
@@ -78,6 +81,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/billing',
+      roles: ['owner', 'manager', 'cashier', 'staff'],
       active: pathname === '/billing'
     },
     {
@@ -88,6 +92,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/orders',
+      roles: ['owner', 'manager', 'cashier', 'waiter', 'kitchen', 'staff'],
       active: pathname === '/orders'
     },
     
@@ -99,6 +104,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/menu',
+      roles: ['owner', 'manager'],
       active: pathname === '/menu' || pathname.startsWith('/menu/')
     },
     {
@@ -109,6 +115,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/stock',
+      roles: ['owner', 'manager'],
       active: pathname === '/stock'
     },
     {
@@ -119,6 +126,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/suppliers',
+      roles: ['owner', 'manager'],
       active: pathname === '/suppliers'
     },
     {
@@ -129,6 +137,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/purchases',
+      roles: ['owner', 'manager'],
       active: pathname === '/purchases'
     },
     {
@@ -139,6 +148,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/reports',
+      roles: ['owner', 'manager'],
       active: pathname === '/reports'
     },
     {
@@ -150,6 +160,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/settings',
+      roles: ['owner', 'manager'],
       active: pathname === '/settings' || pathname.startsWith('/settings/')
     }
   ]
@@ -165,24 +176,24 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         />
       )}
       <div
-        className={`fixed lg:relative top-0 left-0 z-50 bg-slate-950 text-white h-screen overflow-y-auto flex flex-col transition-all duration-300 ease-out lg:translate-x-0 ${
+        className={`fixed lg:relative top-0 left-0 z-50 bg-gradient-to-b from-evergreen-800 via-evergreen-900 to-evergreen-950 text-white h-screen shadow-[inset_-1px_0_0_rgba(201,162,39,0.35)] overflow-y-auto flex flex-col transition-all duration-300 ease-out lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         } ${isCollapsed ? 'w-20' : 'w-64'}`}
       >
         {/* Header */}
-        <div className={`border-b border-slate-800 flex items-center justify-between ${isCollapsed ? 'p-3 justify-center' : 'p-6'}`}>
+        <div className={`border-b border-white/10 flex items-center justify-between ${isCollapsed ? 'p-3 justify-center' : 'p-6'}`}>
           {!isCollapsed && (
             <div className="min-w-0">
-              <h1 className="text-xl font-brand font-black truncate text-white" title={organization?.display_name || organization?.name || savedRestaurantName || 'Restaurant'}>
+              <h1 className="text-xl font-display font-bold truncate text-white tracking-wide" title={organization?.display_name || organization?.name || savedRestaurantName || 'Restaurant'}>
                 {organization?.display_name || organization?.name || savedRestaurantName || 'Restaurant'}
               </h1>
-              <p className="text-xs text-slate-400 mt-1 font-semibold tracking-wide">
+              <p className="text-[10px] text-gold-light mt-1 font-bold tracking-[0.35em] uppercase">
                 NextTable POS
               </p>
             </div>
           )}
           {isCollapsed && (
-            <div className="text-lg font-black text-emerald-500 truncate max-w-[3rem]" title={organization?.display_name || organization?.name || savedRestaurantName || 'Restaurant'}>
+            <div className="text-lg font-display font-bold text-gold truncate max-w-[3rem]" title={organization?.display_name || organization?.name || savedRestaurantName || 'Restaurant'}>
               {(organization?.display_name || organization?.name || savedRestaurantName || 'R').slice(0, 2)}
             </div>
           )}
@@ -218,13 +229,13 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
 
         {/* Menu Items */}
         <nav className="flex-1 py-4">
-          {menuItems.map((item) => (
+          {menuItems.filter(item => !role || !item.roles || item.roles.includes(role)).map((item) => (
             <Link
               key={item.href}
               href={item.href}
               title={isCollapsed ? item.name : undefined}
-              className={`w-full flex items-center gap-3 px-6 py-3 hover:bg-slate-900 transition-colors ${
-                item.active ? 'bg-emerald-500/20 text-emerald-400 border-l-4 border-emerald-500' : 'text-slate-300 border-l-4 border-transparent'
+              className={`w-full flex items-center gap-3 px-6 py-3 hover:bg-white/5 transition-colors ${
+                item.active ? 'bg-white/10 text-white border-l-4 border-gold' : 'text-emerald-50/60 border-l-4 border-transparent'
               } ${isCollapsed ? 'justify-center px-3' : ''}`}
             >
               <span className="flex-shrink-0 [&_svg]:text-current">
@@ -238,7 +249,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </nav>
 
         {/* Org switcher + Logout - bottom */}
-        <div className="border-t border-slate-800 p-3">
+        <div className="border-t border-white/10 p-3">
           {user && (
             <>
               {!isCollapsed && organizations.length > 1 && (
@@ -246,7 +257,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
                   <button
                     type="button"
                     onClick={() => setShowOrgSwitcher(!showOrgSwitcher)}
-                    className="w-full px-3 py-2 text-left text-xs font-semibold text-emerald-400 bg-slate-800/50 rounded-lg truncate hover:bg-slate-800"
+                    className="w-full px-3 py-2 text-left text-xs font-semibold text-gold-light bg-white/5 rounded-lg truncate hover:bg-white/10"
                     title="Switch restaurant"
                   >
                     🏢 {organization?.display_name || organization?.name || savedRestaurantName || 'Restaurant'}

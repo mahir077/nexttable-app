@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "overrides": {
-    "minimatch": ">=10.2.1"
+    "minimatch": ">=10.2.1",
+    "@eslint/eslintrc": {
+      "minimatch": "^3.1.2"
+    }
   },
   "scripts": {
     "dev": "next dev",

@@ -148,6 +148,10 @@ function POSContent() {
     setCart(prev => prev.filter(i => i.id !== itemId))
   }
 
+  const updateCartNotes = (itemId: string, notes: string) => {
+    setCart(prev => prev.map(i => i.id === itemId ? { ...i, notes } : i))
+  }
+
   const printKOT = (order: { order_number: string; total: number }, cartItems: CartItem[], tableLabel: string) => {
     if (isPrintingKOT) return
 
@@ -334,7 +338,7 @@ function POSContent() {
           <div class=\"divider\"></div>
           
           <div class=\"items\">
-            ${orderData.items.map((item: any) => `
+            ${orderData.items.map((item: { name: string; quantity: number; price: number; notes?: string | null }) => `
               <div class=\"item-row\">
                 <span class=\"item-qty\">${item.quantity}×</span>
                 <span class=\"item-name\">${item.name}</span>
@@ -474,7 +478,7 @@ function POSContent() {
         ...(orgId && { organization_id: orgId }),
       }
 
-      const { data: order, error: orderError } = await createOrder(insertPayload)
+      const { data: order, error: orderError } = await createOrder<Record<string, unknown>, { id: string; order_number: string; total: number }>(insertPayload)
 
       if (orderError) throw orderError
 
@@ -487,6 +491,7 @@ function POSContent() {
         unit_price: item.price,
         item_price: item.price,
         subtotal: item.price * item.quantity,
+        notes: item.notes?.trim() ? item.notes.trim() : null,
         status: 'pending',
         ...(orgId && { organization_id: orgId }),
       }))
@@ -526,7 +531,7 @@ function POSContent() {
   const cartTotal = cart.reduce((sum, i) => sum + i.price * i.quantity, 0)
 
   return (
-    <div className="flex flex-col lg:flex-row h-screen bg-slate-50">
+    <div className="flex flex-col lg:flex-row h-screen bg-[#faf7f1]">
       {/* Categories - desktop sidebar */}
       <div className="hidden lg:block lg:w-48 flex-shrink-0 bg-white border-r border-slate-200 overflow-y-auto">
         <div className="p-2 sticky top-0 bg-white border-b border-slate-100">
@@ -851,6 +856,13 @@ function POSContent() {
                             Remove
                           </button>
                         </div>
+                        <input
+                          type="text"
+                          value={item.notes ?? ''}
+                          onChange={(e) => updateCartNotes(item.id, e.target.value)}
+                          placeholder="Note (e.g. less spicy)"
+                          className="mt-1.5 w-full text-xs px-2 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400"
+                        />
                       </div>
                       <div className="text-right font-bold text-slate-800">৳{item.price * item.quantity}</div>
                     </div>
@@ -909,6 +921,13 @@ function POSContent() {
                         Remove
                       </button>
                     </div>
+                    <input
+                      type="text"
+                      value={item.notes ?? ''}
+                      onChange={(e) => updateCartNotes(item.id, e.target.value)}
+                      placeholder="Note (e.g. less spicy)"
+                      className="mt-1.5 w-full text-xs px-2 py-1.5 rounded-md border border-slate-200 bg-white text-slate-700 placeholder:text-slate-400"
+                    />
                   </div>
                   <div className="text-right font-bold text-slate-800">৳{item.price * item.quantity}</div>
                 </div>

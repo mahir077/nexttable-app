@@ -3,7 +3,7 @@
 
 /* NextTable POS - Design System (Bento-Box Premium) */
 :root {
-  --background: #f8fafc;   /* Slate-50 - Main canvas */
+  --background: #faf7f1;   /* Warm ivory - premium classic canvas */
   --foreground: #0f172a;   /* Slate-900 - Main text */
   --card: #ffffff;
   --border: #e2e8f0;       /* Slate-200 */
@@ -76,4 +76,22 @@ body {
 
 .animate-slide-in {
   animation: slide-in 0.3s ease-out forwards;
+}
+
+/* Premium classic touches */
+::selection {
+  background: rgba(201, 162, 39, 0.28);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 100, 60, 0.35) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(120, 100, 60, 0.3);
+  border-radius: 8px;
 }

@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from 'react'
 import { useSupabase } from '@/contexts/SupabaseContext'
+import type { User } from '@supabase/supabase-js'
 import { useRouter } from 'next/navigation'
 
 interface Organization {
@@ -11,13 +12,17 @@ interface Organization {
 }
 
 interface AuthContextType {
-  user: any
+  user: User | null
+  /** Staff role in the current organization: owner|manager|cashier|waiter|kitchen|staff (null = no staff row / still loading) */
+  role: string | null
+  /** public.users row id for the current organization (orders.paid_by / activity logs) */
+  profileId: string | null
   organization: Organization | null
   organizations: Organization[]
   loading: boolean
   isSuperAdmin: boolean
-  signIn: (email: string, password: string) => Promise<any>
-  signUp: (email: string, password: string, orgName: string) => Promise<any>
+  signIn: (email: string, password: string) => Promise<{ data: unknown; error: Error | null }>
+  signUp: (email: string, password: string, orgName: string) => Promise<{ data: unknown; error: Error | null }>
   signOut: () => Promise<void>
   switchOrganization: (orgId: string) => void
   refreshOrganization: () => Promise<void>
@@ -64,10 +69,12 @@ function getStoredAuth(): {
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const supabase = useSupabase()
-  const [user, setUser] = useState<any>(null)
+  const [user, setUser] = useState<User | null>(null)
   const [organization, setOrganization] = useState<Organization | null>(null)
   const [organizations, setOrganizations] = useState<Organization[]>([])
   const [loading, setLoading] = useState(true)
+  const [role, setRole] = useState<string | null>(null)
+  const [profileId, setProfileId] = useState<string | null>(null)
   const [isSuperAdmin, setIsSuperAdmin] = useState(false)
   const router = useRouter()
 
@@ -82,7 +89,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       const stored = getStoredAuth()
       if (stored.hasValidCache && mounted) {
-        setUser({ id: stored.userId, email: stored.userEmail ?? undefined })
+        // Cache placeholder (id/email only) — replaced by the full session user below.
+        setUser({ id: stored.userId, email: stored.userEmail ?? undefined } as unknown as User)
         const currentOrg = stored.organizations.find((o) => o.id === stored.organizationId) ?? stored.organizations[0]
         setOrganization(currentOrg ?? null)
         setOrganizations(stored.organizations)
@@ -302,7 +310,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       router.push('/dashboard')
       return { data: authData, error: null }
     } catch (error) {
-      return { data: null, error }
+      return { data: null, error: error instanceof Error ? error : new Error('Sign up failed') }
     }
   }
 
@@ -367,10 +375,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
+  // Load this user's staff role + profile row for the current org.
+  // RLS on `users` allows reading your own row.
+  useEffect(() => {
+    if (!user?.id || !organization?.id) {
+      setRole(null)
+      setProfileId(null)
+      return
+    }
+    let cancelled = false
+    supabase
+      .from('users')
+      .select('id, role')
+      .eq('auth_user_id', user.id)
+      .eq('organization_id', organization.id)
+      .maybeSingle()
+      .then(({ data }: { data: { id: string; role: string } | null }) => {
+        if (cancelled) return
+        setRole(data?.role ?? null)
+        setProfileId(data?.id ?? null)
+      })
+    return () => { cancelled = true }
+  }, [user?.id, organization?.id, supabase])
+
   return (
     <AuthContext.Provider
       value={{
         user,
+        role,
+        profileId,
         organization,
         organizations,
         loading,

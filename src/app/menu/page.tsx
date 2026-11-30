@@ -73,8 +73,9 @@ export default function MenuManagementPage() {
       if (categoriesData.length > 0 && !formData.category_id) {
         setFormData(prev => ({ ...prev, category_id: categoriesData[0].id }))
       }
-    } catch (error: any) {
-      console.error('Menu fetch error:', JSON.stringify(error), error?.message, error?.code, error?.details)
+    } catch (error: unknown) {
+      const err = error as { message?: string; code?: string; details?: unknown }
+      console.error('Menu fetch error:', JSON.stringify(error), err?.message, err?.code, err?.details)
     } finally {
       setLoading(false)
     }
@@ -346,7 +347,7 @@ export default function MenuManagementPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 lg:p-6 relative">
+    <div className="min-h-screen bg-[#faf7f1] p-4 lg:p-6 relative">
       {/* Success toast */}
       {successMessage && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-xl bg-emerald-500 text-white font-bold shadow-lg animate-in fade-in duration-200">
@@ -357,7 +358,7 @@ export default function MenuManagementPage() {
       <div className="mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-center gap-4">
           <BackButton />
-          <h1 className="text-3xl lg:text-4xl font-brand font-black text-slate-900">🍽️ MENU</h1>
+          <h1 className="text-3xl lg:text-4xl font-display font-bold tracking-wide text-slate-900">🍽️ MENU</h1>
         </div>
         <button
           type="button"

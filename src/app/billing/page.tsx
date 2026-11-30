@@ -39,6 +39,11 @@ export default function BillingPage() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
   const [loading, setLoading] = useState(true)
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string | null>(null)
+  // Split payment: multiple tenders for one bill (migration 012)
+  const [splitEnabled, setSplitEnabled] = useState(false)
+  const [paymentParts, setPaymentParts] = useState<Array<{ method: string; amount: number }>>([])
+  const [splitCount, setSplitCount] = useState(2)
+  const partsTotal = paymentParts.reduce((s, part) => s + (Number(part.amount) || 0), 0)
 
   // Discount states
   const [discountType, setDiscountType] = useState<'none' | 'percentage' | 'fixed'>('none')
@@ -226,7 +231,16 @@ export default function BillingPage() {
       return
     }
 
-    if (!selectedPaymentMethod) {
+    if (splitEnabled) {
+      if (paymentParts.length === 0 || paymentParts.some(part => !part.method || !(part.amount > 0))) {
+        showToast('Add at least one payment part with an amount', 'error')
+        return
+      }
+      if (partsTotal < finalTotal - 0.001) {
+        showToast(`Payments cover ৳${partsTotal.toFixed(2)} of ৳${finalTotal.toFixed(2)}`, 'error')
+        return
+      }
+    } else if (!selectedPaymentMethod) {
       showToast('Please select payment method', 'error')
       return
     }
@@ -236,114 +250,28 @@ export default function BillingPage() {
     }
 
     try {
-      const now = new Date().toISOString()
-      // Build update object – paid_at is required for dashboard Daily Sale / Weekly stats
-      const updateData: Record<string, unknown> = {
-        status: 'paid',
-        payment_method: selectedPaymentMethod,
-        paid_at: now,
-        updated_at: now
-      }
+      // Atomic server-side payment (migration 011): marks the order
+      // paid, deducts stock, updates stock_summary and releases the
+      // table in ONE transaction. If anything fails, nothing is
+      // applied — and an already-paid order is rejected, so stock
+      // can never be deducted twice for the same bill.
+      const hasDiscount = discountType !== 'none' && discountValue > 0
+      const { error: rpcError } = await supabase.rpc('complete_order_payment', {
+        p_organization_id: orgId,
+        p_order_id: selectedOrder.id,
+        p_payment_method: splitEnabled ? (paymentParts[0]?.method ?? 'cash') : selectedPaymentMethod,
+        p_payments: splitEnabled
+          ? paymentParts.map(part => ({ method: part.method, amount: Number(part.amount) || 0 }))
+          : [{ method: selectedPaymentMethod, amount: finalTotal }],
+        p_discount_type: hasDiscount ? discountType : null,
+        p_discount_value: hasDiscount ? discountValue : 0,
+        p_discount_amount: hasDiscount ? discountAmount : 0,
+        p_final_total: hasDiscount ? finalTotal : null,
+      })
 
-      // Add discount if applied
-      if (discountType !== 'none' && discountValue > 0) {
-        try {
-          updateData.discount_type = discountType
-          updateData.discount_value = discountValue
-          updateData.discount_amount = discountAmount
-          updateData.final_total = finalTotal
-        } catch {
-          // discount fields not available
-        }
-      }
-
-      const { error: orderError } = await supabase
-        .from('orders')
-        .update(updateData)
-        .eq('id', selectedOrder.id)
-        .eq('organization_id', orgId)
-
-      if (orderError) {
-        console.error('Order update error:', orderError)
-        throw new Error(orderError.message)
-      }
-
-      // Auto-deduct stock value on sale
-      const items = selectedOrder.order_items || []
-      if (items.length > 0 && orgId) {
-        const movementDate = now.slice(0, 19) // YYYY-MM-DDTHH:mm:ss for DB
-        const stockMovements = items
-          .filter(item => {
-            const id = item.menu_item_id ?? item.menu_item?.id
-            return id && String(id).trim() !== ''
-          })
-          .map(item => {
-            const menuItemId = item.menu_item_id ?? item.menu_item?.id ?? ''
-            const cost = Number(item.menu_item?.cost) || 0
-            const qty = Number(item.quantity) || 0
-            return {
-              menu_item_id: menuItemId,
-              movement_type: 'sale',
-              quantity: qty,
-              unit_cost: cost,
-              total_value: cost * qty,
-              reference_type: 'order',
-              reference_id: selectedOrder.id,
-              notes: `Sale - Order ${selectedOrder.order_number}`,
-              movement_date: movementDate,
-              organization_id: orgId,
-            }
-          })
-        if (stockMovements.length > 0) {
-          const { error: movementsError } = await supabase
-            .from('stock_movements')
-            .insert(stockMovements)
-          if (movementsError) {
-            console.error('Stock deduction error:', movementsError.message ?? movementsError)
-            // Don't throw - payment already completed
-          } else {
-            // Update stock_summary so OUT and current value reflect the sale
-            const byItem: Record<string, number> = {}
-            stockMovements.forEach(m => {
-              byItem[m.menu_item_id] = (byItem[m.menu_item_id] ?? 0) + m.total_value
-            })
-            for (const [menuItemId, outValue] of Object.entries(byItem)) {
-              const { data: row } = await supabase
-                .from('stock_summary')
-                .select('total_out_value, current_value')
-                .eq('menu_item_id', menuItemId)
-                .eq('organization_id', orgId)
-                .maybeSingle()
-              if (row) {
-                const newOut = (Number(row.total_out_value) || 0) + outValue
-                const newCurrent = (Number(row.current_value) || 0) - outValue
-                await supabase
-                  .from('stock_summary')
-                  .update({
-                    total_out_value: newOut,
-                    current_value: Math.max(0, newCurrent),
-                    last_updated: now,
-                  })
-                  .eq('menu_item_id', menuItemId)
-                  .eq('organization_id', orgId)
-              }
-            }
-          }
-        }
-      }
-
-      // Update table status if dine-in
-      if (selectedOrder.table_id && orgId) {
-        const { error: tableError } = await supabase
-          .from('tables')
-          .update({ status: 'available' })
-          .eq('id', selectedOrder.table_id)
-          .eq('organization_id', orgId)
-
-        if (tableError) {
-          console.error('Table update warning:', tableError)
-          // Don't throw - payment completed
-        }
+      if (rpcError) {
+        console.error('Payment RPC error:', rpcError)
+        throw new Error(rpcError.message)
       }
 
       showToast('✅ Payment completed successfully!', 'success')
@@ -353,6 +281,8 @@ export default function BillingPage() {
       setDiscountType('none')
       setDiscountValue(0)
       setSelectedPaymentMethod(null)
+      setSplitEnabled(false)
+      setPaymentParts([])
 
       // Refresh
       await fetchOrders()
@@ -645,13 +575,13 @@ export default function BillingPage() {
   const pendingAmount = orders.reduce((sum, o) => sum + (o.total || 0), 0)
 
   return (
-    <div className="min-h-screen bg-slate-50 p-3 lg:p-6">
+    <div className="min-h-screen bg-[#faf7f1] p-3 lg:p-6">
       {/* Header */}
       <div className="mb-4 lg:mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3 lg:gap-4">
           <BackButton />
           <div>
-            <h1 className="text-2xl lg:text-4xl font-brand font-black text-slate-900">💰 BILLING HUB</h1>
+            <h1 className="text-2xl lg:text-4xl font-display font-bold tracking-wide text-slate-900">💰 BILLING HUB</h1>
             <p className="text-xs lg:text-sm text-slate-600">Pending bills & checkout</p>
           </div>
         </div>
@@ -897,14 +827,96 @@ export default function BillingPage() {
                   )}
                 </div>
 
+                {/* Split payment */}
+                <div className="mb-4">
+                  <label className="flex items-center gap-2 font-bold text-sm text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={splitEnabled}
+                      onChange={(e) => {
+                        setSplitEnabled(e.target.checked)
+                        if (e.target.checked && paymentParts.length === 0) {
+                          setPaymentParts([{ method: selectedPaymentMethod ?? 'cash', amount: finalTotal }])
+                        }
+                      }}
+                      className="w-4 h-4 accent-emerald-500"
+                    />
+                    Split payment (multiple methods / guests)
+                  </label>
+
+                  {splitEnabled && (
+                    <div className="mt-3 space-y-2">
+                      {paymentParts.map((part, idx) => (
+                        <div key={idx} className="flex items-center gap-2">
+                          <select
+                            value={part.method}
+                            onChange={(e) => setPaymentParts(prev => prev.map((x, i) => i === idx ? { ...x, method: e.target.value } : x))}
+                            className="px-2 py-2 rounded-lg border-2 border-slate-200 font-semibold text-sm capitalize"
+                          >
+                            {['cash', 'card', 'mobile', 'online'].map(m => <option key={m} value={m}>{m}</option>)}
+                          </select>
+                          <input
+                            type="number" min="0" step="0.01" value={part.amount || ''}
+                            onChange={(e) => setPaymentParts(prev => prev.map((x, i) => i === idx ? { ...x, amount: parseFloat(e.target.value) || 0 } : x))}
+                            placeholder="Amount"
+                            className="flex-1 px-2 py-2 rounded-lg border-2 border-slate-200 font-semibold text-sm"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setPaymentParts(prev => prev.filter((_, i) => i !== idx))}
+                            className="px-2 py-2 rounded-lg bg-red-50 text-red-600 font-bold text-sm"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ))}
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setPaymentParts(prev => [...prev, { method: 'cash', amount: Math.max(0, finalTotal - partsTotal) }])}
+                          className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm"
+                        >
+                          + Add part
+                        </button>
+                        <span className="text-sm text-slate-500">Split equally:</span>
+                        <input
+                          type="number" min="2" max="20" value={splitCount}
+                          onChange={(e) => setSplitCount(Math.max(2, parseInt(e.target.value) || 2))}
+                          className="w-16 px-2 py-1.5 rounded-lg border-2 border-slate-200 font-semibold text-sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const n = splitCount
+                            const each = Math.floor((finalTotal / n) * 100) / 100
+                            const parts = Array.from({ length: n }, (_, i) => ({
+                              method: selectedPaymentMethod ?? 'cash',
+                              amount: i === n - 1 ? Math.round((finalTotal - each * (n - 1)) * 100) / 100 : each,
+                            }))
+                            setPaymentParts(parts)
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                      <div className={`text-sm font-bold ${partsTotal + 0.001 >= finalTotal ? 'text-emerald-600' : 'text-red-600'}`}>
+                        Paid ৳{partsTotal.toFixed(2)} of ৳{finalTotal.toFixed(2)}
+                        {partsTotal > finalTotal && ` — change due ৳${(partsTotal - finalTotal).toFixed(2)}`}
+                        {partsTotal < finalTotal && ` — remaining ৳${(finalTotal - partsTotal).toFixed(2)}`}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 {/* Actions */}
                 <div className="flex flex-col gap-2">
                   <button
                     type="button"
                     onClick={() => setShowConfirmModal(true)}
-                    disabled={!selectedPaymentMethod}
+                    disabled={splitEnabled ? !(paymentParts.length > 0 && partsTotal + 0.001 >= finalTotal) : !selectedPaymentMethod}
                     className={`w-full py-3 rounded-lg font-bold text-lg transition-colors ${
-                      selectedPaymentMethod
+                      (splitEnabled ? (paymentParts.length > 0 && partsTotal + 0.001 >= finalTotal) : selectedPaymentMethod)
                         ? 'bg-emerald-500 text-white hover:bg-emerald-600'
                         : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                     }`}
@@ -936,7 +948,24 @@ export default function BillingPage() {
       <div className="text-5xl mb-4">💳</div>
       <h3 className="text-xl font-bold text-slate-900 mb-2">Confirm Payment?</h3>
       <p className="text-slate-600 mb-2">Amount: <span className="font-black text-emerald-600 text-xl">৳{finalTotal.toFixed(2)}</span></p>
-      <p className="text-slate-500 text-sm mb-6">Method: <span className="font-bold uppercase">{selectedPaymentMethod}</span></p>
+      {splitEnabled ? (
+        <div className="text-left text-sm mb-6 space-y-1">
+          {paymentParts.map((part, i) => (
+            <div key={i} className="flex justify-between">
+              <span className="uppercase font-semibold text-slate-600">{part.method}</span>
+              <span className="font-bold">৳{(Number(part.amount) || 0).toFixed(2)}</span>
+            </div>
+          ))}
+          {partsTotal > finalTotal && (
+            <div className="flex justify-between text-emerald-600 font-bold border-t pt-1">
+              <span>Change due</span>
+              <span>৳{(partsTotal - finalTotal).toFixed(2)}</span>
+            </div>
+          )}
+        </div>
+      ) : (
+        <p className="text-slate-500 text-sm mb-6">Method: <span className="font-bold uppercase">{selectedPaymentMethod}</span></p>
+      )}
       <div className="flex gap-3">
         <button
           type="button"

@@ -39,19 +39,20 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-blue-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-evergreen-800 via-evergreen-900 to-evergreen-950 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Logo/Brand */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl lg:text-5xl font-black text-slate-900 mb-2">
+          <h1 className="text-4xl lg:text-5xl font-display font-bold text-white mb-3 tracking-wide">
             🍽️ NextTable
           </h1>
-          <p className="text-slate-600">Restaurant Management System</p>
+          <div className="mx-auto w-16 h-px bg-gold mb-3"></div>
+          <p className="text-emerald-50/70 tracking-[0.25em] uppercase text-xs font-semibold">Restaurant Management System</p>
         </div>
 
         {/* Login Card */}
-        <div className="bg-white rounded-2xl shadow-xl p-8 border-2 border-slate-200">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">Sign In</h2>
+        <div className="bg-[#fffdf8] rounded-3xl shadow-2xl p-8 border border-[#e7ddc8]">
+          <h2 className="text-2xl font-display font-bold text-slate-900 mb-6">Sign In</h2>
 
           {error && (
             <div className="mb-4 p-3 bg-red-50 border-2 border-red-200 rounded-lg text-red-700 text-sm">
@@ -69,7 +70,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={loading}
-                className="w-full px-4 py-3 border-2 border-slate-200 rounded-lg text-slate-900 focus:border-emerald-500 focus:outline-none disabled:bg-slate-100"
+                className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-slate-900 focus:border-gold focus:outline-none disabled:bg-slate-100"
                 placeholder="your@email.com"
                 autoComplete="email"
               />
@@ -96,7 +97,7 @@ export default function LoginPage() {
               className={`w-full py-3 rounded-lg font-bold text-white text-lg transition-colors ${
                 loading
                   ? 'bg-slate-400 cursor-not-allowed'
-                  : 'bg-emerald-500 hover:bg-emerald-600'
+                  : 'bg-evergreen-800 hover:bg-evergreen-900 shadow-lg'
               }`}
             >
               {loading ? 'Signing in...' : 'Sign In'}
