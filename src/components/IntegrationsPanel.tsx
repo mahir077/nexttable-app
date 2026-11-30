@@ -34,11 +34,16 @@ export default function IntegrationsPanel() {
     // times; the retry reaches a warm function and normally succeeds.
     let lastErr: unknown = null
     for (let attempt = 0; attempt < 3; attempt++) {
+      // Per-attempt timeout: without it a stalled request can spin
+      // forever instead of failing over to a retry.
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), 20000)
       try {
         const res = await fetch(path, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ access_token: session?.access_token ?? '', organization_id: orgId, ...payload }),
+          signal: controller.signal,
         })
         const json = await res.json().catch(() => ({}))
         if (!res.ok) {
@@ -51,11 +56,14 @@ export default function IntegrationsPanel() {
         return json
       } catch (e) {
         lastErr = e
-        if (e instanceof TypeError && attempt < 2) {
+        const retryable = e instanceof TypeError || (e instanceof DOMException && e.name === 'AbortError')
+        if (retryable && attempt < 2) {
           await new Promise(r => setTimeout(r, 2000 * (attempt + 1)))
           continue
         }
         throw e
+      } finally {
+        clearTimeout(timer)
       }
     }
     throw lastErr instanceof Error ? lastErr : new Error('Request failed')

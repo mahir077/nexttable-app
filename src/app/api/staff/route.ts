@@ -22,8 +22,11 @@ async function getAuthUserId(accessToken: string | undefined): Promise<string | 
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   if (!url || !anonKey || !accessToken) return null
   try {
+    // Bounded wait: an unbounded fetch here can hang the whole
+    // request when the auth endpoint is slow from the server network.
     const res = await fetch(`${url}/auth/v1/user`, {
       headers: { Authorization: `Bearer ${accessToken}`, apikey: anonKey },
+      signal: AbortSignal.timeout(10000),
     })
     if (!res.ok) return null
     const user = await res.json()
