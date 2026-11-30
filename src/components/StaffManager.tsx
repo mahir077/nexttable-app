@@ -34,18 +34,40 @@ export default function StaffManager() {
 
   const callApi = useCallback(async (payload: Record<string, unknown>) => {
     const { data: { session } } = await supabase.auth.getSession()
-    const res = await fetch('/api/staff', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        access_token: session?.access_token ?? '',
-        organization_id: orgId,
-        ...payload,
-      }),
-    })
-    const json = await res.json().catch(() => ({}))
-    if (!res.ok) throw new Error(json?.error ?? `Request failed (${res.status})`)
-    return json
+    // The serverless API can be slow to wake (cold start) and a first
+    // request may fail at the network level — retry those a couple of
+    // times; the retry reaches a warm function and normally succeeds.
+    let lastErr: unknown = null
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const res = await fetch('/api/staff', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            access_token: session?.access_token ?? '',
+            organization_id: orgId,
+            ...payload,
+          }),
+        })
+        const json = await res.json().catch(() => ({}))
+        if (!res.ok) {
+          if ([502, 503, 504].includes(res.status) && attempt < 2) {
+            await new Promise(r => setTimeout(r, 2000 * (attempt + 1)))
+            continue
+          }
+          throw new Error(json?.error ?? `Request failed (${res.status})`)
+        }
+        return json
+      } catch (e) {
+        lastErr = e
+        if (e instanceof TypeError && attempt < 2) {
+          await new Promise(r => setTimeout(r, 2000 * (attempt + 1)))
+          continue
+        }
+        throw e
+      }
+    }
+    throw lastErr instanceof Error ? lastErr : new Error('Request failed')
   }, [orgId])
 
   const load = useCallback(async () => {

@@ -25,20 +25,24 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: (e as Error).message }, { status: 403 })
   }
 
-  const { data: existing } = await supabaseAdmin
-    .from('channel_settings')
-    .select('id, remote_id, is_enabled, config')
-    .eq('organization_id', orgId)
-    .eq('channel', 'foodpanda')
-    .maybeSingle()
-
-  if (body.action === 'get') {
-    const config = (existing?.config ?? {}) as Record<string, unknown>
-    const { count: queued } = await supabaseAdmin
+  // Settings row and queued-event count are independent — fetch both
+  // in parallel to keep this endpoint fast on a cold function.
+  const [{ data: existing }, { count: queued }] = await Promise.all([
+    supabaseAdmin
+      .from('channel_settings')
+      .select('id, remote_id, is_enabled, config')
+      .eq('organization_id', orgId)
+      .eq('channel', 'foodpanda')
+      .maybeSingle(),
+    supabaseAdmin
       .from('integration_outbox')
       .select('id', { count: 'exact', head: true })
       .eq('organization_id', orgId)
-      .eq('status', 'queued')
+      .eq('status', 'queued'),
+  ])
+
+  if (body.action === 'get') {
+    const config = (existing?.config ?? {}) as Record<string, unknown>
     return NextResponse.json({
       remote_id: existing?.remote_id ?? null,
       is_enabled: existing?.is_enabled ?? false,
