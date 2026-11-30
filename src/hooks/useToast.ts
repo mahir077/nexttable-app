@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 
 interface ToastState {
   message: string
@@ -8,13 +8,17 @@ interface ToastState {
 export function useToast() {
   const [toast, setToast] = useState<ToastState | null>(null)
 
-  const showToast = (message: string, type: 'success' | 'error' | 'info' = 'info') => {
+  // These MUST be stable across renders: components put showToast in
+  // useCallback/useEffect dependency arrays, and a fresh function every
+  // render re-triggers those effects forever (this once left the Staff
+  // panel reloading in an endless loop, stuck on its loading spinner).
+  const showToast = useCallback((message: string, type: 'success' | 'error' | 'info' = 'info') => {
     setToast({ message, type })
-  }
+  }, [])
 
-  const hideToast = () => {
+  const hideToast = useCallback(() => {
     setToast(null)
-  }
+  }, [])
 
   return { toast, showToast, hideToast }
 }
