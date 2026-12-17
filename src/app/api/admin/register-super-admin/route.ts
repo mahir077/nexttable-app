@@ -1,13 +1,33 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { timingSafeEqual } from 'crypto'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 
 /**
- * One-time: add the currently logged-in Auth user as a super admin.
- * Only works when ALLOW_SUPER_ADMIN_REGISTER=true in env (e.g. .env.local).
- * Call once while logged in as the account you want to make super admin (e.g. from /admin/login).
+ * Break-glass: add the currently logged-in Auth user as a super admin.
+ *
+ * Preferred provisioning is direct SQL against the database
+ * (see migrations/007_seed_super_admin.sql) — no HTTP surface.
+ *
+ * This endpoint stays disabled unless BOTH server-side secrets are
+ * configured: ALLOW_SUPER_ADMIN_REGISTER=true AND a long random
+ * SUPER_ADMIN_BOOTSTRAP_SECRET, which the caller must present in
+ * the `x-bootstrap-secret` header. A login token alone is NOT
+ * enough: previously any authenticated user could promote
+ * themselves to super admin whenever the env flag was on (P0-D).
+ * After use, unset both variables.
  */
 export async function POST(request: NextRequest) {
   if (process.env.ALLOW_SUPER_ADMIN_REGISTER !== 'true') {
+    return NextResponse.json({ error: 'Not allowed' }, { status: 403 })
+  }
+  const bootstrapSecret = process.env.SUPER_ADMIN_BOOTSTRAP_SECRET
+  const presented = request.headers.get('x-bootstrap-secret') ?? ''
+  if (
+    !bootstrapSecret ||
+    bootstrapSecret.length < 16 ||
+    presented.length !== bootstrapSecret.length ||
+    !timingSafeEqual(Buffer.from(presented), Buffer.from(bootstrapSecret))
+  ) {
     return NextResponse.json({ error: 'Not allowed' }, { status: 403 })
   }
   if (!supabaseAdmin) {
@@ -54,5 +74,5 @@ export async function POST(request: NextRequest) {
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 })
   }
-  return NextResponse.json({ ok: true, message: 'Super admin registered. Set ALLOW_SUPER_ADMIN_REGISTER=false and try logging in again.' })
+  return NextResponse.json({ ok: true, message: 'Super admin registered. Now unset ALLOW_SUPER_ADMIN_REGISTER and SUPER_ADMIN_BOOTSTRAP_SECRET, then log in again.' })
 }

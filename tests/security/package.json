@@ -1,0 +1,1 @@
+{"dependencies":{"@electric-sql/pglite":"^0.2.17"},"description":"Reproducible P0 security tests for NextTable (migration 014). Runs the real migrations against a local PGlite Postgres — no production connection.","name":"nexttable-security-tests","private":true,"scripts":{"test":"node run.mjs"},"type":"module"}

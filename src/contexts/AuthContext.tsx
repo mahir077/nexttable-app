@@ -21,8 +21,9 @@ interface AuthContextType {
   organizations: Organization[]
   loading: boolean
   isSuperAdmin: boolean
-  signIn: (email: string, password: string) => Promise<{ data: unknown; error: Error | null }>
-  signUp: (email: string, password: string, orgName: string) => Promise<{ data: unknown; error: Error | null }>
+  signIn: (email: string, password: string) => Promise<{ data: unknown; error: Error | null; needsOnboarding?: boolean }>
+  signUp: (email: string, password: string, orgName: string) => Promise<{ data: unknown; error: Error | null; needsConfirmation?: boolean }>
+  completeOnboarding: (orgName: string) => Promise<{ error: Error | null }>
   signOut: () => Promise<void>
   switchOrganization: (orgId: string) => void
   refreshOrganization: () => Promise<void>
@@ -41,6 +42,40 @@ const AUTH_KEYS = {
 function clearAuthStorage() {
   if (typeof window === 'undefined') return
   Object.values(AUTH_KEYS).forEach((key) => localStorage.removeItem(key))
+}
+
+// Phase 1.2 — email-confirmation registration support.
+// When Supabase email confirmation is enabled, auth.signUp() returns
+// a user but NO session, so bootstrap_registration (which binds all
+// provisioning to auth.uid()) cannot run yet. The chosen restaurant
+// name is kept on this device; provisioning completes automatically
+// at first login, or through the login page's onboarding form (via
+// completeOnboarding) when the user confirms on a different device.
+const PENDING_ORG_KEY = 'nexttable.pending_org_name'
+
+type SupabaseClientLike = ReturnType<typeof useSupabase>
+
+async function provisionOwnTenant(client: SupabaseClientLike, orgName: string, email: string): Promise<string> {
+  const { data: orgId, error } = await client.rpc('bootstrap_registration', {
+    p_org_name: orgName,
+    p_owner_name: email.split('@')[0],
+    p_owner_email: email
+  })
+  if (error) throw error
+  return orgId as string
+}
+
+async function attemptPendingBootstrap(client: SupabaseClientLike, email: string): Promise<boolean> {
+  if (typeof window === 'undefined') return false
+  const pending = localStorage.getItem(PENDING_ORG_KEY)
+  if (!pending) return false
+  try {
+    await provisionOwnTenant(client, pending, email)
+    localStorage.removeItem(PENDING_ORG_KEY)
+    return true
+  } catch {
+    return false
+  }
 }
 
 function getStoredAuth(): {
@@ -165,9 +200,44 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           localStorage.setItem(AUTH_KEYS.organizations, JSON.stringify(orgsToSet))
           localStorage.setItem(AUTH_KEYS.restaurantInfo, JSON.stringify({ name: orgToSet.display_name || orgToSet.name }))
         } else if (mounted) {
-          setUser(session.user)
-          setOrganization(null)
-          setOrganizations([])
+          // Phase 1.2: returning from the email-confirmation link on
+          // the same device — complete pending provisioning, then
+          // re-verify once and enter with the organization set.
+          const bootOk = session.user.email
+            ? await attemptPendingBootstrap(supabase, session.user.email)
+            : false
+          let restored = false
+          if (bootOk) {
+            const retryRes = await fetch(`${window.location.origin}/api/verify-user`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ access_token: session.access_token ?? '' }),
+              credentials: 'include',
+            }).catch(() => null)
+            const retryData = retryRes
+              ? await retryRes.json().catch(() => null)
+              : null
+            if (retryData?.isUser && retryData?.organizationId && mounted) {
+              const rOrgId = retryData.organizationId as string
+              const rOrgs = (retryData.organizations ?? []) as { id: string; name: string; display_name: string }[]
+              const rFirst = rOrgs[0] ?? { id: rOrgId, name: '', display_name: '' }
+              const rOrgToSet = { id: rOrgId, name: rFirst.name, display_name: rFirst.display_name || rFirst.name }
+              setUser(session.user)
+              setOrganizations(rOrgs.length > 0 ? rOrgs : [rOrgToSet])
+              setOrganization(rOrgToSet)
+              localStorage.setItem(AUTH_KEYS.userId, session.user.id)
+              localStorage.setItem(AUTH_KEYS.userEmail, session.user.email ?? '')
+              localStorage.setItem(AUTH_KEYS.organizationId, rOrgId)
+              localStorage.setItem(AUTH_KEYS.organizations, JSON.stringify(rOrgs.length > 0 ? rOrgs : [rOrgToSet]))
+              localStorage.setItem(AUTH_KEYS.restaurantInfo, JSON.stringify({ name: rOrgToSet.display_name || rOrgToSet.name }))
+              restored = true
+            }
+          }
+          if (!restored) {
+            setUser(session.user)
+            setOrganization(null)
+            setOrganizations([])
+          }
         }
         setLoading(false)
         return
@@ -227,14 +297,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       throw e
     }
-    const verifyData = await verifyRes.json().catch(() => ({ isUser: false, organizationId: null, organizations: [] }))
+    let verifyData = await verifyRes.json().catch(() => ({ isUser: false, organizationId: null, organizations: [] }))
 
     if (!verifyData.isUser || !verifyData.organizationId) {
-      await supabase.auth.signOut()
-      return {
-        data: null,
-        error: { message: 'This account is not a restaurant user. Please use the admin login.' } as unknown as Error
+      // Phase 1.2: first login after email confirmation — the auth
+      // account exists but provisioning never ran (signUp returned
+      // no session). Complete it now if this device stored the
+      // pending organization name at sign-up time.
+      const bootstrapped = data.user.email
+        ? await attemptPendingBootstrap(supabase, data.user.email)
+        : false
+      if (bootstrapped) {
+        const retryRes = await fetch('/api/verify-user', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ access_token: accessToken }),
+        }).catch(() => null)
+        if (retryRes) {
+          verifyData = await retryRes.json().catch(() => verifyData)
+        }
       }
+    }
+
+    if (!verifyData.isUser || !verifyData.organizationId) {
+      // No profile and nothing pending on this device: the caller
+      // must collect the organization name (first-login
+      // onboarding). The session is KEPT — bootstrap_registration
+      // requires an authenticated caller — and the login page
+      // switches to its onboarding form via needsOnboarding.
+      setUser(data.user)
+      return { data, error: null, needsOnboarding: true }
     }
 
     const orgId = verifyData.organizationId as string
@@ -270,27 +362,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { data: null, error: authError }
     }
 
+    if (!authData.session) {
+      // Email confirmation is enabled: there is no session yet, so
+      // the bootstrap RPC (bound to auth.uid()) cannot run and
+      // NOTHING has been provisioned — do not claim otherwise.
+      // Remember the chosen name on this device; provisioning
+      // completes at first login (see signIn / session restore).
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(PENDING_ORG_KEY, orgName)
+      }
+      return { data: authData, error: null, needsConfirmation: true }
+    }
+
     try {
-      const { data: org, error: orgError } = await supabase
-        .from('organizations')
-        .insert({
-          name: orgName,
-          display_name: orgName,
-          owner_id: authData.user.id,
-          subscription_status: 'trial'
-        })
-        .select()
-        .single()
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem(PENDING_ORG_KEY)
+      }
+      // Provisioning goes through the bootstrap_registration RPC
+      // (migration 015): it creates the organization, the owner's
+      // public.users profile AND the membership atomically. The
+      // previous flow never created the users profile, so
+      // get_my_org_id() stayed NULL and /api/verify-user reported
+      // isUser=false for every self-registered owner.
+      const { data: orgId, error: orgError } = await supabase.rpc('bootstrap_registration', {
+        p_org_name: orgName,
+        p_owner_name: email.split('@')[0],
+        p_owner_email: email
+      })
 
       if (orgError) throw orgError
 
-      await supabase
-        .from('user_organizations')
-        .insert({
-          user_id: authData.user.id,
-          organization_id: org.id,
-          role: 'owner'
-        })
+      const { data: org, error: orgFetchError } = await supabase
+        .from('organizations')
+        .select('id, name, display_name')
+        .eq('id', orgId as string)
+        .single()
+
+      if (orgFetchError) throw orgFetchError
 
       const orgToSet: Organization = {
         id: org.id,
@@ -311,6 +419,50 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { data: authData, error: null }
     } catch (error) {
       return { data: null, error: error instanceof Error ? error : new Error('Sign up failed') }
+    }
+  }
+
+  // Phase 1.2: first-login onboarding. Called by the login page when
+  // signIn reports needsOnboarding (authenticated account with no
+  // profile — e.g. email confirmed on a different device, so no
+  // pending name was stored locally). Provisions the caller's own
+  // tenant through bootstrap_registration and enters the dashboard.
+  const completeOnboarding = async (orgName: string) => {
+    try {
+      const { data: sessionData } = await supabase.auth.getSession()
+      const currentUser = sessionData.session?.user
+      if (!currentUser) {
+        return { error: new Error('Your session expired. Please sign in again.') }
+      }
+      const orgId = await provisionOwnTenant(supabase, orgName, currentUser.email ?? '')
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem(PENDING_ORG_KEY)
+      }
+      const { data: org, error: orgFetchError } = await supabase
+        .from('organizations')
+        .select('id, name, display_name')
+        .eq('id', orgId)
+        .single()
+      if (orgFetchError) throw orgFetchError
+      const orgToSet: Organization = {
+        id: org.id,
+        name: org.name,
+        display_name: org.display_name ?? org.name
+      }
+      setUser(currentUser)
+      setOrganizations([orgToSet])
+      setOrganization(orgToSet)
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(AUTH_KEYS.userId, currentUser.id)
+        localStorage.setItem(AUTH_KEYS.userEmail, currentUser.email ?? '')
+        localStorage.setItem(AUTH_KEYS.organizationId, org.id)
+        localStorage.setItem(AUTH_KEYS.organizations, JSON.stringify([orgToSet]))
+        localStorage.setItem(AUTH_KEYS.restaurantInfo, JSON.stringify({ name: orgToSet.display_name || orgToSet.name }))
+      }
+      router.push('/dashboard')
+      return { error: null }
+    } catch (error) {
+      return { error: error instanceof Error ? error : new Error('Onboarding failed') }
     }
   }
 
@@ -410,6 +562,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isSuperAdmin,
         signIn,
         signUp,
+        completeOnboarding,
         signOut,
         switchOrganization,
         refreshOrganization

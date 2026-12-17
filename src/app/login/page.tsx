@@ -9,8 +9,12 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  // Phase 1.2: first-login onboarding (account confirmed by email
+  // but never provisioned — signIn returns needsOnboarding).
+  const [needsOnboarding, setNeedsOnboarding] = useState(false)
+  const [orgName, setOrgName] = useState('')
 
-  const { signIn } = useAuth()
+  const { signIn, completeOnboarding } = useAuth()
   const router = useRouter()
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -25,14 +29,37 @@ export default function LoginPage() {
     setLoading(true)
 
     try {
-      const { error: signInError } = await signIn(email, password)
+      const { error: signInError, needsOnboarding: onboarding } = await signIn(email, password)
 
       if (signInError) {
         setError(signInError.message || 'Invalid email or password')
+      } else if (onboarding) {
+        setNeedsOnboarding(true)
       }
       // Success case is handled by signIn (redirects to dashboard)
     } catch (err) {
       setError('Failed to sign in. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleOnboarding = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError('')
+    if (!orgName.trim()) {
+      setError('Please enter your restaurant name')
+      return
+    }
+    setLoading(true)
+    try {
+      const { error: onboardingError } = await completeOnboarding(orgName.trim())
+      if (onboardingError) {
+        setError(onboardingError.message || 'Could not finish setting up your account')
+      }
+      // Success redirects to the dashboard inside completeOnboarding.
+    } catch (err) {
+      setError('Failed to finish setup. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -52,7 +79,48 @@ export default function LoginPage() {
 
         {/* Login Card */}
         <div className="bg-[#fffdf8] rounded-3xl shadow-2xl p-8 border border-[#e7ddc8]">
-          <h2 className="text-2xl font-display font-bold text-slate-900 mb-6">Sign In</h2>
+          <h2 className="text-2xl font-display font-bold text-slate-900 mb-6">{needsOnboarding ? 'Finish Setting Up' : 'Sign In'}</h2>
+
+          {needsOnboarding ? (
+            <>
+              <p className="text-sm text-slate-600 mb-4">
+                Your email is confirmed — one last step. Tell us your restaurant&apos;s name to create your account.
+              </p>
+              {error && (
+                <div className="mb-4 p-3 bg-red-50 border-2 border-red-200 rounded-lg text-red-700 text-sm">
+                  ⚠️ {error}
+                </div>
+              )}
+              <form onSubmit={handleOnboarding} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-bold text-slate-700 mb-2">
+                    Restaurant Name
+                  </label>
+                  <input
+                    type="text"
+                    value={orgName}
+                    onChange={(e) => setOrgName(e.target.value)}
+                    disabled={loading}
+                    className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-slate-900 focus:border-gold focus:outline-none disabled:bg-slate-100"
+                    placeholder="e.g. Mahraat Cafe"
+                    autoComplete="organization"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className={`w-full py-3 rounded-lg font-bold text-white text-lg transition-colors ${
+                    loading
+                      ? 'bg-slate-400 cursor-not-allowed'
+                      : 'bg-evergreen-800 hover:bg-evergreen-900 shadow-lg'
+                  }`}
+                >
+                  {loading ? 'Setting up...' : 'Create My Restaurant'}
+                </button>
+              </form>
+            </>
+          ) : (
+          <>
 
           {error && (
             <div className="mb-4 p-3 bg-red-50 border-2 border-red-200 rounded-lg text-red-700 text-sm">
@@ -103,6 +171,8 @@ export default function LoginPage() {
               {loading ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
+          </>
+          )}
         </div>
       </div>
     </div>

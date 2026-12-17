@@ -42,6 +42,32 @@ export async function deleteOrderItemsByOrder(
     .eq('organization_id', orgId)
 }
 
+// Phase 1.2: single-row helpers for diff-based kitchen editing.
+// Quantity-only updates preserve the row's historical price
+// snapshot (the database guard rejects price changes anyway).
+export async function updateOrderItemQuantity(
+  orgId: string,
+  itemId: string,
+  quantity: number
+) {
+  return supabase
+    .from('order_items')
+    .update({ quantity })
+    .eq('id', itemId)
+    .eq('organization_id', orgId)
+}
+
+export async function deleteOrderItemById(
+  orgId: string,
+  itemId: string
+) {
+  return supabase
+    .from('order_items')
+    .delete()
+    .eq('id', itemId)
+    .eq('organization_id', orgId)
+}
+
 export async function updateOrderTotals(
   orgId: string,
   orderId: string,

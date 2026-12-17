@@ -112,9 +112,19 @@ export async function POST(request: NextRequest) {
         await supabaseAdmin.auth.admin.deleteUser(authId)
         return NextResponse.json({ error: rowErr.message }, { status: 400 })
       }
-      await supabaseAdmin
+      // Canonical identity (migration 016): user_organizations.user_id
+      // is the public.users PROFILE id — its FK references users(id).
+      // This previously inserted the auth UUID, which violates the FK
+      // and failed silently (the error was never checked), leaving
+      // staff without a membership row.
+      const { error: membErr } = await supabaseAdmin
         .from('user_organizations')
-        .insert({ user_id: authId, organization_id: organizationId, role })
+        .insert({ user_id: staffRow.id, organization_id: organizationId, role })
+      if (membErr) {
+        await supabaseAdmin.from('users').delete().eq('id', staffRow.id)
+        await supabaseAdmin.auth.admin.deleteUser(authId)
+        return NextResponse.json({ error: membErr.message }, { status: 400 })
+      }
       return NextResponse.json({ staff: staffRow })
     }
 
@@ -153,14 +163,14 @@ export async function POST(request: NextRequest) {
           await supabaseAdmin
             .from('user_organizations')
             .update({ role: patch.role })
-            .eq('user_id', staffRow.auth_user_id)
+            .eq('user_id', staffRow.id)
             .eq('organization_id', organizationId)
         }
       } else if (typeof patch.role === 'string' && staffRow.auth_user_id) {
         await supabaseAdmin
           .from('user_organizations')
           .update({ role: patch.role })
-          .eq('user_id', staffRow.auth_user_id)
+          .eq('user_id', staffRow.id)
           .eq('organization_id', organizationId)
       }
       return NextResponse.json({ staff: staffRow })

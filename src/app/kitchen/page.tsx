@@ -15,7 +15,8 @@ import {
   createOrder,
   insertOrderItems,
   deleteOrderItemsByOrder,
-  updateOrderTotals,
+  updateOrderItemQuantity,
+  deleteOrderItemById,
   deleteOrderById,
   rejectOrder,
 } from '@/app/lib/db/orders'
@@ -50,6 +51,9 @@ type OrderType = 'dine-in' | 'takeaway' | 'online' | 'event'
 const REJECT_ORDER_ENABLED = true
 
 interface EditLineItem {
+  /** order_items row id when this line came from the saved order;
+   *  undefined for lines the cook newly added during this edit. */
+  item_id?: string
   menu_item_id: string
   item_name: string
   item_name_bangla: string | null
@@ -79,6 +83,7 @@ export default function KitchenPage() {
   const [showEditModal, setShowEditModal] = useState(false)
   const [editOrder, setEditOrder] = useState<{ order: Order; items: OrderItem[] } | null>(null)
   const [editLines, setEditLines] = useState<EditLineItem[]>([])
+  const [editOriginalIds, setEditOriginalIds] = useState<string[]>([])
   const [editReason, setEditReason] = useState('')
   const [editAllMenuItems, setEditAllMenuItems] = useState<MenuItem[]>([])
   const [editLoading, setEditLoading] = useState(false)
@@ -585,12 +590,14 @@ export default function KitchenPage() {
       const data = await getOrderWithItems(orgId, order.id)
       setEditOrder(data)
       setEditLines(data.items.filter(it => it.menu_item_id).map(it => ({
+        item_id: it.id,
         menu_item_id: it.menu_item_id!,
         item_name: it.item_name,
         item_name_bangla: it.item_name_bangla ?? null,
         unit_price: (it as OrderItem & { unit_price?: number }).unit_price ?? 0,
         quantity: it.quantity
       })))
+      setEditOriginalIds(data.items.filter(it => it.menu_item_id).map(it => it.id))
       setEditReason('')
       const allItems = await getAllMenuItems(orgId)
       setEditAllMenuItems(allItems)
@@ -645,24 +652,50 @@ export default function KitchenPage() {
     }
     setEditLoading(true)
     try {
-      const subtotal = editLines.reduce((s, l) => s + l.unit_price * l.quantity, 0)
-      await deleteOrderItemsByOrder(oId, editOrder.order.id)
-      await insertOrderItems(editLines.map(l => ({
-        order_id: editOrder.order.id,
-        menu_item_id: l.menu_item_id,
-        item_name: l.item_name,
-        item_name_bangla: l.item_name_bangla,
-        quantity: l.quantity,
-        unit_price: l.unit_price,
-        subtotal: l.unit_price * l.quantity,
-        status: 'pending',
-        organization_id: oId,
-      })))
-      await updateOrderTotals(oId, editOrder.order.id, {
-        subtotal,
-        total: subtotal,
-        updated_at: new Date().toISOString(),
-      })
+      // Phase 1.2: diff-based edit. The previous delete-all +
+      // re-insert flow destroyed historical price snapshots (under
+      // migration 015's insert guard the re-inserted lines would be
+      // re-priced at the CURRENT menu price). Now existing rows are
+      // kept: only their quantity changes, removed rows are deleted,
+      // and genuinely new lines are inserted (the database forces
+      // new lines to the current menu price). Order totals are
+      // maintained by the database recompute trigger — the client
+      // no longer writes totals here. Every call's error is checked;
+      // the old flow ignored item-write errors entirely.
+      const orderId = editOrder.order.id
+      const survivingIds = new Set(
+        editLines.map(l => l.item_id).filter((x): x is string => !!x)
+      )
+      for (const id of editOriginalIds) {
+        if (!survivingIds.has(id)) {
+          const { error } = await deleteOrderItemById(oId, id)
+          if (error) throw error
+        }
+      }
+      const originalQty = new Map(editOrder.items.map(it => [it.id, it.quantity]))
+      for (const line of editLines) {
+        if (line.item_id && originalQty.has(line.item_id)
+            && originalQty.get(line.item_id) !== line.quantity) {
+          const { error } = await updateOrderItemQuantity(oId, line.item_id, line.quantity)
+          if (error) throw error
+        }
+      }
+      const newLines = editLines.filter(l => !l.item_id)
+      if (newLines.length > 0) {
+        const { error } = await insertOrderItems(newLines.map(l => ({
+          order_id: orderId,
+          menu_item_id: l.menu_item_id,
+          item_name: l.item_name,
+          item_name_bangla: l.item_name_bangla,
+          quantity: l.quantity,
+          item_price: l.unit_price,
+          unit_price: l.unit_price,
+          subtotal: l.unit_price * l.quantity,
+          status: 'pending',
+          organization_id: oId,
+        })))
+        if (error) throw error
+      }
       setShowEditModal(false)
       setSelectedOrder(null)
       fetchOrders()
