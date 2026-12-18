@@ -101,7 +101,9 @@ export default function DashboardPage() {
   }, [])
 
   const orgId = organization?.id ?? orgIdFromStorage
-  const hasOrg = !!organization?.id
+  // Offline: org id from storage is enough to open POS/dashboard;
+  // the full organization object refreshes when back online.
+  const hasOrg = !!orgId
 
   // Super admin: redirect to admin dashboard (no restaurant org)
   useEffect(() => {

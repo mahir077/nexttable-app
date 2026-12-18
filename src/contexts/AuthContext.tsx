@@ -131,6 +131,12 @@ function getStoredAuth(): {
   } catch {
     // ignore
   }
+  // Offline restore: org id alone is enough (name fills in online).
+  if (organizationId && organizations.length === 0) {
+    let name = ''
+    try { name = JSON.parse(localStorage.getItem(AUTH_KEYS.restaurantInfo) || '{}').name || '' } catch { /* ignore */ }
+    organizations = [{ id: organizationId, name, display_name: name }]
+  }
   const hasValidCache = !!(userId && organizationId && organizations.length > 0)
   return { userId, userEmail, organizationId, organizations, hasValidCache }
 }
