@@ -260,31 +260,7 @@ export default function BillingPage() {
       // applied — and an already-paid order is rejected, so stock
       // can never be deducted twice for the same bill.
       const hasDiscount = discountType !== 'none' && discountValue > 0
-      if (!isOnline()) {
-        enqueue({
-          id: `settle-${selectedOrder.id}-${Date.now()}`,
-          kind: 'settle',
-          orgId,
-          rpcArgs: {
-            p_organization_id: orgId,
-            p_order_id: selectedOrder.id,
-            p_payment_method: splitEnabled ? (paymentParts[0]?.method ?? 'cash') : selectedPaymentMethod,
-            p_payments: splitEnabled
-              ? paymentParts.map(part => ({ method: part.method, amount: Number(part.amount) || 0 }))
-              : [{ method: selectedPaymentMethod, amount: finalTotal }],
-            p_discount_type: hasDiscount ? discountType : null,
-            p_discount_value: hasDiscount ? discountValue : 0,
-            p_discount_amount: hasDiscount ? discountAmount : 0,
-            p_final_total: hasDiscount ? finalTotal : null,
-          },
-          createdAt: Date.now(),
-        })
-        showToast('📴 Offline payment saved — internet এলেই sync হবে', 'success')
-        setSelectedOrder(null); setDiscountType('none'); setDiscountValue(0)
-        setSelectedPaymentMethod(null); setSplitEnabled(false); setPaymentParts([])
-        return
-      }
-      const { error: rpcError } = await supabase.rpc('complete_order_payment', {
+      const rpcArgs = {
         p_organization_id: orgId,
         p_order_id: selectedOrder.id,
         p_payment_method: splitEnabled ? (paymentParts[0]?.method ?? 'cash') : selectedPaymentMethod,
@@ -295,11 +271,30 @@ export default function BillingPage() {
         p_discount_value: hasDiscount ? discountValue : 0,
         p_discount_amount: hasDiscount ? discountAmount : 0,
         p_final_total: hasDiscount ? finalTotal : null,
+      }
+      const queueSettle = () => enqueue({
+        id: `settle-${selectedOrder.id}-${Date.now()}`,
+        kind: 'settle', orgId, rpcArgs, createdAt: Date.now(),
       })
+      if (!isOnline()) {
+        queueSettle()
+        showToast('📴 Offline payment saved — internet এলেই sync হবে', 'success')
+        setSelectedOrder(null); setDiscountType('none'); setDiscountValue(0)
+        setSelectedPaymentMethod(null); setSplitEnabled(false); setPaymentParts([])
+        return
+      }
+      const { error: rpcError } = await supabase.rpc('complete_order_payment', rpcArgs)
 
       if (rpcError) {
         console.error('Payment RPC error:', rpcError)
-        throw new Error(rpcError.message)
+        const m = (rpcError.message || '').toLowerCase()
+        const networkish = m.includes('fetch') || m.includes('network') || m.includes('failed to') || !isOnline()
+        if (!networkish) throw new Error(rpcError.message)
+        queueSettle()
+        showToast('📴 Network নাই — payment save হলো, internet এলেই sync হবে', 'success')
+        setSelectedOrder(null); setDiscountType('none'); setDiscountValue(0)
+        setSelectedPaymentMethod(null); setSplitEnabled(false); setPaymentParts([])
+        return
       }
 
       showToast('✅ Payment completed successfully!', 'success')

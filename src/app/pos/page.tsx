@@ -72,6 +72,12 @@ function POSContent() {
     if (!orgId) return
     let cancelled = false
     setLoadingCategories(true)
+    const cachedCats = cacheGet<Category[]>(`categories.${orgId}`)
+    if (cachedCats && cachedCats.length > 0) {
+      setCategories(cachedCats)
+      if (!selectedCategory) setSelectedCategory(cachedCats[0])
+      setLoadingCategories(false)
+    }
     getCategories(orgId).then(data => {
       if (!cancelled) {
         const unique = data.filter((cat, i, arr) => arr.findIndex(c => c.id === cat.id) === i)
@@ -117,11 +123,15 @@ function POSContent() {
   // Floors & tables for dine-in (current org only)
   useEffect(() => {
     if (!orgId) return
+    const cachedFloors = cacheGet<Floor[]>(`floors.${orgId}`)
+    if (cachedFloors) setFloors(cachedFloors)
     getFloors(orgId!).then(data => { setFloors(data); cacheSet(`floors.${orgId}`, data) })
       .catch(() => { const c = cacheGet<Floor[]>(`floors.${orgId}`); if (c) setFloors(c) })
   }, [orgId])
   useEffect(() => {
     if (!orgId || !selectedFloor) return
+    const cachedTables = cacheGet<Table[]>(`tables.${orgId}.${selectedFloor.id}`)
+    if (cachedTables) setTables(cachedTables)
     getTablesByFloor(selectedFloor.id, orgId).then(data => { setTables(data); cacheSet(`tables.${orgId}.${selectedFloor.id}`, data) })
       .catch(() => { const c = cacheGet<Table[]>(`tables.${orgId}.${selectedFloor.id}`); if (c) setTables(c) })
   }, [orgId, selectedFloor])
@@ -455,10 +465,12 @@ function POSContent() {
     handleSendKOT()
   }
 
-  const handleSendKOT = async () => {
-    if (!isOnline()) {
-      if (!orgId) { showToast('Restaurant not selected.', 'error'); return }
-      const orderNumber = `ORD-${Date.now()}`
+  // Queue the current cart as an offline order (also used as fallback
+  // when the network claims to be online but requests actually fail —
+  // navigator.onLine only means a network interface exists).
+  const queueCurrentOrder = (orderNumber = `ORD-${Date.now()}`) => {
+    if (!orgId) { showToast('Restaurant not selected.', 'error'); return false }
+    {
       const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
       enqueue({
         id: orderNumber,
@@ -496,13 +508,18 @@ function POSContent() {
       setCart([]); setCartOpen(false); setSelectedTable(null)
       setCustomerName(''); setCustomerPhone(''); setDeliveryAddress('')
       setDeliveryTime(''); setGuestCount(''); setEventDate('')
-      return
+      return true
     }
+  }
+
+  const handleSendKOT = async () => {
+    if (!isOnline()) { queueCurrentOrder(); return }
     await ensureSession()
     if (!orgId) {
       showToast('Restaurant not selected. Please go to Dashboard first or refresh the page.', 'error')
       return
     }
+    const orderNumber = `ORD-${Date.now()}`
     try {
       if (orderType === 'dine-in' && selectedTable) {
         const { data: tableCheck } = await getTableStatus(orgId!, selectedTable)
@@ -513,7 +530,6 @@ function POSContent() {
         }
       }
 
-      const orderNumber = `ORD-${Date.now()}`
       const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
       const tax = 0
       const total = subtotal + tax
@@ -581,6 +597,10 @@ function POSContent() {
       router.push('/kitchen')
     } catch (err) {
       console.error('KOT error:', JSON.stringify(err), (err as { message?: string })?.message, (err as { code?: string })?.code, (err as { details?: unknown })?.details)
+      // Network lied about being online (or dropped mid-request):
+      // save offline instead of losing the bill. Same order number,
+      // so sync dedupes if the server actually received it.
+      if (queueCurrentOrder(orderNumber)) return
       showToast('Failed to create order', 'error')
     }
   }
