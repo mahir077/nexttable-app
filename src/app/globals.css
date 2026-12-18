@@ -3,6 +3,8 @@
 
 /* NextTable POS - Design System (Bento-Box Premium) */
 :root {
+  --font-inter: 'Inter Variable', system-ui, sans-serif;
+  --font-outfit: 'Outfit Variable', sans-serif;
   --background: #fafafa;
   --foreground: #0f172a;   /* Slate-900 - Main text */
   --card: #ffffff;

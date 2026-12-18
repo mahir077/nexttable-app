@@ -1,21 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, Outfit } from "next/font/google";
+// Self-hosted fonts (Fontsource): next/font/google fetches from
+// Google at build time and intermittently crashed Netlify builds.
+import "@fontsource-variable/inter";
+import "@fontsource-variable/outfit";
 import { SupabaseProvider } from "@/contexts/SupabaseContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import "./globals.css";
-
-const inter = Inter({ 
-  subsets: ["latin"],
-  variable: '--font-inter',
-  display: 'swap',
-});
-
-const outfit = Outfit({ 
-  subsets: ["latin"],
-  weight: ['400', '500', '600', '700', '800', '900'],
-  variable: '--font-outfit',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: "NextTable - Restaurant POS",
@@ -29,7 +19,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${outfit.variable} font-sans antialiased min-h-screen`}>
+      <body className="font-sans antialiased min-h-screen">
         <SupabaseProvider>
           <AuthProvider>
             {children}
