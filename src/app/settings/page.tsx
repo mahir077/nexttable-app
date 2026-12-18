@@ -999,10 +999,10 @@ export default function SettingsPage() {
                   {tables.map(table => (
                     <div key={table.id} className="bg-gradient-to-br from-slate-600 to-neutral-700 shadow-[0_8px_24px_rgba(71,85,105,0.35)] text-white rounded-2xl p-4 min-w-0">
                       <div className="text-center mb-3">
-                        <div className="text-3xl font-brand font-black text-white/85 font-black uppercase tracking-wide">
+                        <div className="text-3xl font-brand font-black text-white">
                           {table.table_number}
                         </div>
-                        <div className="text-sm text-slate-600">{table.seats} seats</div>
+                        <div className="text-sm text-white/80 font-semibold">{table.seats} seats</div>
                       </div>
                       <div className="flex gap-2">
                         <button
