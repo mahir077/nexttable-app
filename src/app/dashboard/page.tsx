@@ -542,19 +542,19 @@ export default function DashboardPage() {
             <section>
               <h2 className="text-xs font-semibold text-slate-600 uppercase tracking-widest mb-3 sm:mb-4">Today</h2>
               <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-                <div className="bg-gradient-to-br from-emerald-800 via-emerald-600 to-teal-400 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)]">
+                <div className="bg-gradient-to-br from-emerald-600 to-teal-500 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)]">
                   <div className="text-xs text-white/85 font-black uppercase tracking-wide">Daily Sale</div>
                   <div className="text-lg sm:text-xl md:text-2xl font-black text-white font-brand mt-0.5">৳{todayStats.totalRevenue.toLocaleString()}</div>
                 </div>
-                <div className="bg-gradient-to-br from-orange-700 via-orange-500 to-amber-400 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)]">
+                <div className="bg-gradient-to-br from-amber-500 to-orange-500 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)]">
                   <div className="text-xs text-white/85 font-black uppercase tracking-wide">Orders</div>
                   <div className="text-lg sm:text-xl md:text-2xl font-black text-white font-brand mt-0.5">{todayStats.totalOrders}</div>
                 </div>
-                <div className="bg-gradient-to-br from-blue-800 via-blue-600 to-sky-400 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)]">
+                <div className="bg-gradient-to-br from-sky-500 to-blue-600 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)]">
                   <div className="text-xs text-white/85 font-black uppercase tracking-wide">Weekly</div>
                   <div className="text-lg sm:text-xl md:text-2xl font-black text-white font-brand mt-0.5">৳{weeklyRevenue.toLocaleString()}</div>
                 </div>
-                <div className="bg-gradient-to-br from-blue-800 via-blue-600 to-sky-400 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)]">
+                <div className="bg-gradient-to-br from-sky-500 to-blue-600 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)]">
                   <div className="text-xs text-white/85 font-black uppercase tracking-wide">Avg Order</div>
                   <div className="text-lg sm:text-xl md:text-2xl font-black text-white font-brand mt-0.5">৳{todayStats.totalOrders > 0 ? (todayStats.totalRevenue / todayStats.totalOrders).toFixed(0) : '0'}</div>
                 </div>
@@ -606,7 +606,7 @@ export default function DashboardPage() {
                   <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 shadow-[0_6px_16px_rgba(59,130,246,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg></span>
                   <span>Sales History</span>
                 </Link>
-                <Link href="/kitchen" className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 sm:py-3.5 min-w-0 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 shadow-[0_8px_24px_rgba(244,63,94,0.35)] hover:shadow-[0_12px_28px_rgba(244,63,94,0.45)] hover:-translate-y-0.5 active:scale-[0.98] text-white text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
+                <Link href="/kitchen" className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 sm:py-3.5 min-w-0 rounded-2xl bg-gradient-to-br from-rose-600 to-rose-500 shadow-[0_8px_20px_rgba(225,29,72,0.25)] hover:shadow-[0_10px_24px_rgba(225,29,72,0.3)] hover:-translate-y-0.5 active:scale-[0.98] text-white text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
                   <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg></span>
                   <span>KOT Screen</span>
                 </Link>

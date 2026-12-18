@@ -549,19 +549,20 @@ export default function KitchenPage() {
     }
     setAddLoading(true)
     try {
-      const orderNumber = `ORD-${Date.now()}`
       const subtotal = items.reduce((s, { item, quantity }) => s + item.price * quantity, 0)
       const total = subtotal
+      // Only columns that exist on orders (order_number/order_type/
+      // tax/discount are NOT columns — sending them failed the insert).
       const { data: order, error: orderError } = await createOrder({
-        order_number: orderNumber,
-        order_type: addOrderType,
         table_id: addOrderType === 'dine-in' ? addTableId : null,
         subtotal,
-        tax: 0,
-        discount: 0,
+        discount_amount: 0,
+        tax_rate: 0,
+        tax_amount: 0,
         total,
         status: 'pending',
         organization_id: orgId,
+        notes: addOrderType !== 'dine-in' ? addOrderType : null,
       })
       if (orderError) throw orderError
       const orderItems = items.map(({ item, quantity }) => ({
@@ -581,7 +582,7 @@ export default function KitchenPage() {
       fetchOrders()
     } catch (e) {
       console.error(e)
-      showToast('Failed to create order', 'error')
+      showToast('Failed to create order: ' + ((e as { message?: string })?.message ?? 'unknown error'), 'error')
     } finally {
       setAddLoading(false)
     }
