@@ -682,7 +682,7 @@ export default function DashboardPage() {
                       >
                         <div className={`relative px-4 pt-4 pb-3 text-white bg-gradient-to-br ${
                           effectiveStatus === 'available' ? 'from-emerald-500 to-teal-600' :
-                          effectiveStatus === 'occupied' ? 'from-rose-700 to-rose-600' :
+                          effectiveStatus === 'occupied' ? 'from-rose-900 to-rose-800' :
                           effectiveStatus === 'reserved' ? 'from-amber-500 to-orange-500' :
                           effectiveStatus === 'billing' ? 'from-sky-500 to-blue-600' :
                           'from-slate-500 to-neutral-600'
