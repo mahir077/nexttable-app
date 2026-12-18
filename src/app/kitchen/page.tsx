@@ -497,9 +497,9 @@ export default function KitchenPage() {
     setAddItemQty({})
     try {
       const [cats, items, floors] = await Promise.all([
-        getCategories(orgId!),
-        getAllMenuItems(orgId!),
-        getFloors(orgId!)
+        getCategories(orgId),
+        getAllMenuItems(orgId),
+        getFloors(orgId)
       ])
       setAddCategories(cats)
       setAddMenuItems(items)
@@ -528,6 +528,10 @@ export default function KitchenPage() {
   }
 
   const handleAddOrder = async () => {
+    if (!orgId) {
+      showToast('Organization not set — please log in again.', 'error')
+      return
+    }
     const items: { item: MenuItem; quantity: number }[] = []
     for (const [id, qty] of Object.entries(addItemQty)) {
       if (qty > 0) {
@@ -557,7 +561,7 @@ export default function KitchenPage() {
         discount: 0,
         total,
         status: 'pending',
-        ...(orgId && { organization_id: orgId }),
+        organization_id: orgId,
       })
       if (orderError) throw orderError
       const orderItems = items.map(({ item, quantity }) => ({
@@ -569,7 +573,7 @@ export default function KitchenPage() {
         unit_price: item.price,
         subtotal: item.price * quantity,
         status: 'pending',
-        ...(orgId && { organization_id: orgId }),
+        organization_id: orgId,
       }))
       const { error: itemsError } = await insertOrderItems(orderItems)
       if (itemsError) throw itemsError

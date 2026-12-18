@@ -1,8 +1,15 @@
 import { createClient } from '@supabase/supabase-js'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+function requiredEnv(name: string): string {
+  const value = process.env[name]
+  if (!value) {
+    throw new Error(`Missing ${name} — set it in Netlify env vars.`)
+  }
+  return value
+}
+const supabaseUrl = requiredEnv('NEXT_PUBLIC_SUPABASE_URL')
+const supabaseAnonKey = requiredEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY')
 
 let browserClient: SupabaseClient
 

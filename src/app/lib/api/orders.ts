@@ -59,15 +59,12 @@ export interface CreateOrderData {
   notes?: string
 }
 
-// Generate order number
+// Generate order number. There is no generate_order_number RPC in
+// the database (checked migrations 001-017); the old code called it,
+// errored every time, and silently fell back to a timestamp. Use the
+// timestamp directly — same format the kitchen/POS already produce.
 async function generateOrderNumber(): Promise<string> {
-  const { data, error } = await supabase.rpc('generate_order_number')
-  if (error) {
-    console.error('Error generating order number:', error)
-    // Fallback: Generate based on timestamp
-    return `ORD${Date.now().toString().slice(-6)}`
-  }
-  return data
+  return `ORD-${Date.now()}`
 }
 
 // Create new order
