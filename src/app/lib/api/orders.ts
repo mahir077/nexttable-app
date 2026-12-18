@@ -12,6 +12,9 @@ export interface Order {
   tax: number
   discount: number
   total: number
+  /** Amount actually collected at settlement (total - discount). Set by complete_order_payment; null until paid. */
+  final_total?: number | null
+  discount_amount?: number | null
   customer_name?: string | null
   customer_phone?: string | null
   delivery_address?: string | null
@@ -273,6 +276,16 @@ export async function getPaidOrders(organizationId: string): Promise<Order[]> {
   return data || []
 }
 
+/**
+ * Revenue actually collected for an order. `total` is the pre-discount bill
+ * amount; `final_total` is what the customer paid after discount (written by
+ * the complete_order_payment RPC). Older paid orders may have final_total
+ * null, in which case total is the best available figure.
+ */
+export function orderRevenue(order: { total: number; final_total?: number | null }): number {
+  return order.final_total ?? order.total ?? 0
+}
+
 // --- Analytics types ---
 export interface TodayStats {
   totalRevenue: number
@@ -346,13 +359,13 @@ export async function getTodayStats(organizationId: string): Promise<TodayStats>
       ...(ordersNullClosedAt || []).filter((o: { id: string }) => !(ordersWithClosedAt || []).some((p: { id: string }) => p.id === o.id))
     ]
 
-    const totalRevenue = orderList.reduce((sum, o) => sum + o.total, 0)
+    const totalRevenue = orderList.reduce((sum, o) => sum + orderRevenue(o), 0)
     const totalOrders = orderList.length
 
     const paymentBreakdown: Record<string, number> = {}
     for (const o of orderList) {
       const method = o.payment_method || 'unknown'
-      paymentBreakdown[method] = (paymentBreakdown[method] || 0) + o.total
+      paymentBreakdown[method] = (paymentBreakdown[method] || 0) + orderRevenue(o)
     }
 
     let popularItems: TodayStats['popularItems'] = []
@@ -360,24 +373,27 @@ export async function getTodayStats(organizationId: string): Promise<TodayStats>
       const orderIds = orderList.map(o => o.id)
       const { data: items, error: itemsError } = await supabase
         .from('order_items')
-        .select('item_name, item_name_bangla, quantity, subtotal')
+        .select('item_name, item_name_bangla, quantity, unit_price')
         .eq('organization_id', organizationId)
         .in('order_id', orderIds)
 
       if (!itemsError && items?.length) {
         const byItem = new Map<string, { name: string; name_bangla: string | null; quantity: number; revenue: number }>()
-        for (const row of items as { item_name: string; item_name_bangla: string | null; quantity: number; subtotal: number }[]) {
+        for (const row of items as { item_name: string; item_name_bangla: string | null; quantity: number; unit_price: number }[]) {
+          // order_items.subtotal goes stale when kitchen edits quantity;
+          // unit_price is the price snapshot, so derive the line amount.
+          const lineAmount = (row.unit_price ?? 0) * row.quantity
           const key = `${row.item_name}|${row.item_name_bangla ?? ''}`
           const existing = byItem.get(key)
           if (existing) {
             existing.quantity += row.quantity
-            existing.revenue += row.subtotal
+            existing.revenue += lineAmount
           } else {
             byItem.set(key, {
               name: row.item_name,
               name_bangla: row.item_name_bangla,
               quantity: row.quantity,
-              revenue: row.subtotal
+              revenue: lineAmount
             })
           }
         }
@@ -413,7 +429,7 @@ export async function getWeeklyStats(organizationId: string): Promise<WeeklyStat
 
     const { data: ordersWithClosedAt, error } = await supabase
       .from('orders')
-      .select('id, total, closed_at, updated_at')
+      .select('id, total, final_total, closed_at, updated_at')
       .eq('organization_id', organizationId)
       .eq('status', 'paid')
       .gte('closed_at', startOfWeek)
@@ -421,7 +437,7 @@ export async function getWeeklyStats(organizationId: string): Promise<WeeklyStat
 
     const { data: ordersNullClosedAt } = await supabase
       .from('orders')
-      .select('id, total, closed_at, updated_at')
+      .select('id, total, final_total, closed_at, updated_at')
       .eq('organization_id', organizationId)
       .eq('status', 'paid')
       .is('closed_at', null)
@@ -434,13 +450,13 @@ export async function getWeeklyStats(organizationId: string): Promise<WeeklyStat
     const extra = (ordersNullClosedAt || []).filter((o: { id: string }) => !idsWithClosedAt.has(o.id))
     const orderList = [...(ordersWithClosedAt || []), ...extra]
 
-    const totalRevenue = orderList.reduce((sum, o: { total: number }) => sum + o.total, 0)
+    const totalRevenue = orderList.reduce((sum, o: { total: number; final_total?: number | null }) => sum + orderRevenue(o), 0)
     const totalOrders = orderList.length
 
     const dailyRevenue: Record<string, number> = {}
-    for (const o of orderList as { total: number; closed_at?: string | null; updated_at?: string }[]) {
+    for (const o of orderList as { total: number; final_total?: number | null; closed_at?: string | null; updated_at?: string }[]) {
       const dateStr = (o.closed_at || o.updated_at || '').slice(0, 10)
-      if (dateStr) dailyRevenue[dateStr] = (dailyRevenue[dateStr] || 0) + o.total
+      if (dateStr) dailyRevenue[dateStr] = (dailyRevenue[dateStr] || 0) + orderRevenue(o)
     }
 
     return {

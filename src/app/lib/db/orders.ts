@@ -192,6 +192,8 @@ export function getOrdersReportBaseQuery(orgId: string) {
     .select(`
       id,
       total,
+      final_total,
+      discount_amount,
       created_at,
       payment_method,
       order_type,
@@ -216,7 +218,7 @@ export function getOrdersReportFallbackQuery(orgId: string) {
   return supabase
     .from('orders')
     .select(
-      'id, total, created_at, payment_method, status, order_items (quantity, unit_price, item_name, menu_item_id, menu_item:menu_items (name, cost))'
+      'id, total, final_total, discount_amount, created_at, payment_method, status, order_items (quantity, unit_price, item_name, menu_item_id, menu_item:menu_items (name, cost))'
     )
     .eq('organization_id', orgId)
     .order('created_at', { ascending: false })

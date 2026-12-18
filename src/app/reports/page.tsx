@@ -17,6 +17,8 @@ import { fetchPurchasesWithSuppliers } from '@/app/lib/db/purchases'
 interface Order {
   id: string
   total: number
+  final_total?: number | null
+  discount_amount?: number | null
   created_at: string
   payment_method: string | null
   order_type: string | null
@@ -138,12 +140,12 @@ export default function ReportsPage() {
   }
 
   const paidOrders = orders.filter(o => o.status === 'paid')
-  const totalRevenue = paidOrders.reduce((sum, o) => sum + (o.total || 0), 0)
+  const totalRevenue = paidOrders.reduce((sum, o) => sum + (o.final_total ?? o.total ?? 0), 0)
   const totalOrders = paidOrders.length
   const avgOrder = totalOrders > 0 ? totalRevenue / totalOrders : 0
-  const cashSales = paidOrders.filter(o => o.payment_method === 'cash').reduce((sum, o) => sum + (o.total || 0), 0)
-  const cardSales = paidOrders.filter(o => o.payment_method === 'card').reduce((sum, o) => sum + (o.total || 0), 0)
-  const mobileSales = paidOrders.filter(o => o.payment_method === 'mobile').reduce((sum, o) => sum + (o.total || 0), 0)
+  const cashSales = paidOrders.filter(o => o.payment_method === 'cash').reduce((sum, o) => sum + (o.final_total ?? o.total ?? 0), 0)
+  const cardSales = paidOrders.filter(o => o.payment_method === 'card').reduce((sum, o) => sum + (o.final_total ?? o.total ?? 0), 0)
+  const mobileSales = paidOrders.filter(o => o.payment_method === 'mobile').reduce((sum, o) => sum + (o.final_total ?? o.total ?? 0), 0)
 
   const itemSales: Record<string, { name: string; quantity: number; revenue: number; cost: number }> = {}
   paidOrders.forEach(order => {

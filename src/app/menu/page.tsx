@@ -5,7 +5,7 @@ import { ensureSession } from '@/lib/supabase-client'
 import {
   supabase,
   getCategories,
-  getAllMenuItems,
+  getMenuItemsForManagement,
   createMenuItem,
   updateMenuItem,
   deleteMenuItem,
@@ -29,6 +29,8 @@ export default function MenuManagementPage() {
   const [loading, setLoading] = useState(true)
   const [showAddModal, setShowAddModal] = useState(false)
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null)
+  const [pendingDelete, setPendingDelete] = useState<{ kind: 'item' | 'category'; id: string; name: string } | null>(null)
+  const [deleting, setDeleting] = useState(false)
   
   // Form state
   const [formData, setFormData] = useState({
@@ -66,7 +68,7 @@ export default function MenuManagementPage() {
     try {
       const [categoriesData, itemsData] = await Promise.all([
         getCategories(organizationId),
-        getAllMenuItems(organizationId)
+        getMenuItemsForManagement(organizationId)
       ])
       setCategories(categoriesData)
       setMenuItems(itemsData)
@@ -160,17 +162,9 @@ export default function MenuManagementPage() {
     }
   }
 
-  // Handle delete
-  const handleDelete = async (itemId: string, itemName: string) => {
-    if (!confirm(`Delete "${itemName}"?`)) return
-    
-    const success = await deleteMenuItem(itemId)
-    if (success) {
-      showToast('Item deleted!', 'success')
-      fetchData()
-    } else {
-      showToast('Failed to delete item', 'error')
-    }
+  // Handle delete (in-app confirmation; native confirm() does not appear in some in-app browsers)
+  const handleDelete = (itemId: string, itemName: string) => {
+    setPendingDelete({ kind: 'item', id: itemId, name: itemName })
   }
 
   // Handle availability toggle
@@ -316,16 +310,36 @@ export default function MenuManagementPage() {
       showToast(`Cannot delete: ${count} item(s) in this category. Move or delete them first.`, 'error')
       return
     }
-    if (!window.confirm(`Delete category "${cat.name}"?`)) return
-    const ok = await deleteCategory(cat.id)
-    if (ok) {
-      if (selectedCategory === cat.id) setSelectedCategory('all')
-      fetchCategories()
-      fetchData()
-      setSuccessMessage('Category deleted!')
-      setTimeout(() => setSuccessMessage(null), 3000)
-    } else {
-      showToast('Failed to delete category', 'error')
+    setPendingDelete({ kind: 'category', id: cat.id, name: cat.name })
+  }
+
+  const confirmDelete = async () => {
+    if (!pendingDelete || deleting) return
+    setDeleting(true)
+    try {
+      if (pendingDelete.kind === 'item') {
+        const success = await deleteMenuItem(pendingDelete.id)
+        if (success) {
+          showToast('Item deleted!', 'success')
+          fetchData()
+        } else {
+          showToast('Failed to delete item', 'error')
+        }
+      } else {
+        const ok = await deleteCategory(pendingDelete.id)
+        if (ok) {
+          if (selectedCategory === pendingDelete.id) setSelectedCategory('all')
+          fetchCategories()
+          fetchData()
+          setSuccessMessage('Category deleted!')
+          setTimeout(() => setSuccessMessage(null), 3000)
+        } else {
+          showToast('Failed to delete category', 'error')
+        }
+      }
+    } finally {
+      setDeleting(false)
+      setPendingDelete(null)
     }
   }
 
@@ -618,7 +632,7 @@ export default function MenuManagementPage() {
                   {item.is_available ? '✓' : 'OUT'}
                 </button>
               </div>
-              <div className="text-emerald-600 font-bold text-sm mt-1">৳{item.price.toFixed(0)}</div>
+              <div className="text-emerald-600 font-bold text-sm mt-1">৳{Number.isInteger(item.price) ? item.price : item.price.toFixed(2)}</div>
 
               {/* Action buttons - horizontal */}
               <div className="flex gap-2 mt-2">
@@ -786,6 +800,34 @@ export default function MenuManagementPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {pendingDelete && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => !deleting && setPendingDelete(null)}>
+          <div className="bg-white rounded-2xl p-6 w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-lg font-bold text-slate-900 mb-2">Delete {pendingDelete.kind === 'item' ? 'item' : 'category'}?</h3>
+            <p className="text-sm text-slate-600 mb-6">
+              &ldquo;{pendingDelete.name}&rdquo; will be removed from the menu. This cannot be undone from here.
+            </p>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setPendingDelete(null)}
+                disabled={deleting}
+                className="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition-colors disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmDelete}
+                disabled={deleting}
+                className="flex-1 py-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold transition-colors disabled:opacity-50"
+              >
+                {deleting ? 'Deleting…' : 'Delete'}
+              </button>
+            </div>
           </div>
         </div>
       )}

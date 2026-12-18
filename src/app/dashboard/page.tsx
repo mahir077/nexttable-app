@@ -34,7 +34,13 @@ interface TodayStats {
 
 export default function DashboardPage() {
   const router = useRouter()
-  const { user, organization, loading: authLoading, isSuperAdmin } = useAuth()
+  const { user, organization, loading: authLoading, isSuperAdmin, role } = useAuth()
+  // Role gates mirror Sidebar's model. role is null while loading / no staff
+  // row; Sidebar shows everything then, so do the same here.
+  const canPOS = !role || ['owner', 'manager', 'cashier', 'waiter', 'staff'].includes(role)
+  const canBilling = !role || ['owner', 'manager', 'cashier', 'staff'].includes(role)
+  const canManage = !role || ['owner', 'manager'].includes(role)
+  const canSeeSales = !role || ['owner', 'manager', 'cashier', 'staff'].includes(role)
   const [currentDate, setCurrentDate] = useState<string>('')
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false)
   const [floors, setFloors] = useState<Floor[]>([])
@@ -272,8 +278,8 @@ export default function DashboardPage() {
   // Handle table click — go to POS for that table
   const handleTableClick = (table: Table) => {
     if (table.status === 'occupied' || table.status === 'billing') {
-      router.push(`/billing?tableId=${table.id}`)
-    } else {
+      if (canBilling) router.push(`/billing?tableId=${table.id}`)
+    } else if (canPOS) {
       router.push(`/pos?type=dine-in&tableId=${table.id}&floorId=${table.floor_id}`)
     }
   }
@@ -505,17 +511,20 @@ export default function DashboardPage() {
               <p className="text-xs text-slate-400 hidden sm:block">{currentDate}</p>
             </div>
           </div>
+          {canSeeSales && (
           <div className="text-right flex-shrink-0">
             <div className="text-xs sm:text-sm font-medium text-slate-600 whitespace-nowrap">
               ৳{todayStats.totalRevenue.toFixed(0)} · {todayStats.totalOrders} orders
             </div>
           </div>
+          )}
         </header>
 
         {/* Main Content - row by row, responsive: mobile → tablet → PC */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 md:p-6 lg:p-8 bg-[#faf7f1]">
           <div className="w-full space-y-8 md:space-y-10">
             {/* Row 1: Today stats */}
+            {canSeeSales && (
             <section>
               <h2 className="text-xs font-semibold text-slate-600 uppercase tracking-widest mb-3 sm:mb-4">Today</h2>
               <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
@@ -537,8 +546,10 @@ export default function DashboardPage() {
                 </div>
               </div>
             </section>
+            )}
 
             {/* Row 2: Order type */}
+            {canPOS && (
             <section>
           <h3 className="text-xs font-semibold text-slate-600 uppercase tracking-widest mb-3 sm:mb-4">Order type</h3>
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
@@ -565,15 +576,18 @@ export default function DashboardPage() {
             </Link>
           </div>
             </section>
+            )}
 
             {/* Row 3: Quick Actions (same style as Order type) */}
             <section>
               <h3 className="text-xs font-semibold text-slate-600 uppercase tracking-widest mb-3 sm:mb-4">Quick Actions</h3>
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                {canBilling && (
                 <Link href="/billing" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200 text-slate-700 text-sm font-semibold transition-colors cursor-pointer">
                   <svg className="w-5 h-5 text-slate-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
                   <span>Billing Hub</span>
                 </Link>
+                )}
                 <Link href="/orders" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200 text-slate-700 text-sm font-semibold transition-colors cursor-pointer">
                   <svg className="w-5 h-5 text-slate-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
                   <span>Sales History</span>
@@ -582,26 +596,36 @@ export default function DashboardPage() {
                   <svg className="w-5 h-5 text-emerald-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
                   <span>KOT Screen</span>
                 </Link>
+                {canPOS && (
                 <button type="button" onClick={() => alert('Merge Token coming soon!')} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200 text-slate-700 text-sm font-semibold transition-colors cursor-pointer">
                   <svg className="w-5 h-5 text-slate-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
                   <span>Merge Token</span>
                 </button>
+                )}
+                {canPOS && (
                 <button type="button" onClick={openMergeModal} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200 text-slate-700 text-sm font-semibold transition-colors cursor-pointer">
                   <span className="text-lg">🔀</span>
                   <span>Merge Table</span>
                 </button>
+                )}
+                {canPOS && (
                 <button type="button" onClick={openChangeModal} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200 text-slate-700 text-sm font-semibold transition-colors cursor-pointer">
                   <span className="text-lg">↔️</span>
                   <span>Change Table</span>
                 </button>
+                )}
+                {canManage && (
                 <Link href="/stock" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200 text-slate-700 text-sm font-semibold transition-colors cursor-pointer">
                   <svg className="w-5 h-5 text-slate-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
                   <span>Stock</span>
                 </Link>
+                )}
+                {canManage && (
                 <Link href="/menu" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200 text-slate-700 text-sm font-semibold transition-colors cursor-pointer">
                   <svg className="w-5 h-5 text-slate-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
                   <span>Menu</span>
                 </Link>
+                )}
               </div>
             </section>
 

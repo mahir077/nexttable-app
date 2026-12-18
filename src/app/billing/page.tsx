@@ -471,7 +471,7 @@ export default function BillingPage() {
               <tr>
                 <td>${item.item_name}</td>
                 <td style="text-align: center;">${item.quantity}</td>
-                ${invoiceSettings.show_item_prices ? `<td style="text-align: right;">৳${(item.subtotal ?? item.quantity * item.unit_price).toFixed(2)}</td>` : ''}
+                ${invoiceSettings.show_item_prices ? `<td style="text-align: right;">৳${(item.quantity * item.unit_price).toFixed(2)}</td>` : ''}
               </tr>
             `).join('') || ''}
           </tbody>
@@ -722,7 +722,7 @@ export default function BillingPage() {
                     {selectedOrder.order_items?.map((item, idx) => (
                       <div key={idx} className="flex justify-between">
                         <span>{item.quantity}× {item.item_name}</span>
-                        <span>৳{(item.subtotal ?? item.quantity * item.unit_price).toFixed(2)}</span>
+                        <span>৳{(item.quantity * item.unit_price).toFixed(2)}</span>
                       </div>
                     ))}
                   </div>

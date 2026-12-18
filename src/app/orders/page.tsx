@@ -12,6 +12,9 @@ interface Order {
   order_number: string
   order_type: string
   total: number
+  final_total?: number | null
+  discount_amount?: number | null
+  tax_amount?: number | null
   payment_method: string | null
   created_at: string
   paid_at: string | null
@@ -176,7 +179,7 @@ export default function OrdersPage() {
   }
 
   // Calculate totals
-  const totalRevenue = filteredOrders.reduce((sum, order) => sum + order.total, 0)
+  const totalRevenue = filteredOrders.reduce((sum, order) => sum + (order.final_total ?? order.total ?? 0), 0)
   const totalOrders = filteredOrders.length
   const avgOrder = totalOrders > 0 ? totalRevenue / totalOrders : 0
 
@@ -328,7 +331,7 @@ export default function OrdersPage() {
                       </span>
                     </td>
                     <td className="px-3 py-2 text-right">
-                      <span className="font-bold text-emerald-600">৳{order.total.toFixed(2)}</span>
+                      <span className="font-bold text-emerald-600">৳{(order.final_total ?? order.total).toFixed(2)}</span>
                     </td>
                     <td className="px-3 py-2">
                       <div className="flex items-center justify-center gap-1">
@@ -441,9 +444,21 @@ export default function OrdersPage() {
 
             {/* Total */}
             <div className="bg-emerald-50 rounded-xl p-4 mb-6">
+              {(selectedOrder.discount_amount ?? 0) > 0 && (
+                <>
+                  <div className="flex justify-between items-center text-sm text-slate-600 mb-1">
+                    <span>Subtotal</span>
+                    <span>৳{selectedOrder.total.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between items-center text-sm text-rose-600 mb-2">
+                    <span>Discount</span>
+                    <span>-৳{(selectedOrder.discount_amount ?? 0).toFixed(2)}</span>
+                  </div>
+                </>
+              )}
               <div className="flex justify-between items-center">
                 <span className="text-lg font-bold text-slate-900">TOTAL</span>
-                <span className="text-3xl font-brand font-black text-emerald-600">৳{selectedOrder.total.toFixed(2)}</span>
+                <span className="text-3xl font-brand font-black text-emerald-600">৳{(selectedOrder.final_total ?? selectedOrder.total).toFixed(2)}</span>
               </div>
             </div>
 

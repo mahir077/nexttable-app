@@ -85,6 +85,26 @@ export async function getAllMenuItems(organizationId: string): Promise<MenuItem[
   return data || []
 }
 
+// Fetch menu items for the management screen: includes out-of-stock items so
+// they can be brought back, excludes soft-deleted ones. (POS/kitchen use the
+// available-only fetches above.)
+export async function getMenuItemsForManagement(organizationId: string): Promise<MenuItem[]> {
+  const { data, error } = await supabase
+    .from('menu_items')
+    .select(`
+      *,
+      category:categories(*)
+    `)
+    .eq('organization_id', organizationId)
+    .is('deleted_at', null)
+
+  if (error) {
+    console.error('[getMenuItemsForManagement] error:', JSON.stringify(error), error?.message, error?.code, error?.details)
+    throw error
+  }
+  return data || []
+}
+
 // Create new menu item. Columns: id, organization_id, category_id, name, description, price, cost, is_available, display_order, image_url, created_at, updated_at, deleted_at
 export async function createMenuItem(
   itemData: {
