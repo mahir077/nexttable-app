@@ -1,21 +1,24 @@
 import { createClient } from '@supabase/supabase-js'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-function requiredEnv(name: string): string {
-  const value = process.env[name]
-  if (!value) {
-    throw new Error(`Missing ${name} — set it in Netlify env vars.`)
-  }
-  return value
+// NOTE: must use static process.env.NEXT_PUBLIC_* access — Next.js
+// only inlines those into the browser bundle; a dynamic lookup
+// (process.env[name]) is undefined client-side and crashed the app.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+if (!supabaseUrl || !supabaseAnonKey) {
+  throw new Error(
+    'Missing NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY — set them in Netlify env vars.'
+  )
 }
-const supabaseUrl = requiredEnv('NEXT_PUBLIC_SUPABASE_URL')
-const supabaseAnonKey = requiredEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY')
+const SUPABASE_URL: string = supabaseUrl
+const SUPABASE_ANON_KEY: string = supabaseAnonKey
 
 let browserClient: SupabaseClient
 
 export function getSupabase(): SupabaseClient {
   if (!browserClient) {
-    browserClient = createClient(supabaseUrl, supabaseAnonKey, {
+    browserClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
