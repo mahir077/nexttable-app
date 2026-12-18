@@ -600,6 +600,13 @@ export default function KitchenPage() {
         await deleteOrderById(orgId, (order as { id: string }).id)
         throw itemsError
       }
+      // Table becomes occupied as soon as the order exists
+      // (POS already did this; kitchen Add Order did not, so the
+      // KOT badge showed on a still-available table).
+      if (addOrderType === 'dine-in' && addTableId) {
+        await supabase.from('tables').update({ status: 'occupied' })
+          .eq('id', addTableId).eq('organization_id', orgId)
+      }
       setShowAddModal(false)
       showToast('✅ Order created', 'success')
       fetchOrders()

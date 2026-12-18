@@ -667,6 +667,9 @@ export default function DashboardPage() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 lg:gap-4">
                   {tables.map((table) => {
                     const foodStatus = tableFoodStatus[table.id]
+                    // Active order on the table means occupied, even if
+                    // the stored status lagged behind (kitchen orders).
+                    const effectiveStatus = foodStatus && table.status === 'available' ? 'occupied' : table.status
                     const pendingBill = tablePendingBills[table.id] ?? 0
                     return (
                       <div
@@ -678,10 +681,10 @@ export default function DashboardPage() {
                         className="group bg-white rounded-3xl overflow-hidden border border-neutral-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.06)] hover:shadow-[0_14px_32px_rgba(15,23,42,0.14)] hover:-translate-y-1 active:scale-[0.98] transition-all cursor-pointer"
                       >
                         <div className={`relative px-4 pt-4 pb-3 text-white bg-gradient-to-br ${
-                          table.status === 'available' ? 'from-emerald-500 to-teal-600' :
-                          table.status === 'occupied' ? 'from-rose-500 to-red-600' :
-                          table.status === 'reserved' ? 'from-amber-500 to-orange-500' :
-                          table.status === 'billing' ? 'from-sky-500 to-blue-600' :
+                          effectiveStatus === 'available' ? 'from-emerald-500 to-teal-600' :
+                          effectiveStatus === 'occupied' ? 'from-rose-500 to-red-600' :
+                          effectiveStatus === 'reserved' ? 'from-amber-500 to-orange-500' :
+                          effectiveStatus === 'billing' ? 'from-sky-500 to-blue-600' :
                           'from-slate-500 to-neutral-600'
                         }`}>
                           <div className="absolute -right-4 -top-6 w-20 h-20 rounded-full bg-white/15" />
@@ -692,8 +695,8 @@ export default function DashboardPage() {
                               <div className="text-4xl sm:text-5xl font-black font-brand leading-none mt-1">{table.table_number}</div>
                             </div>
                             <span className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur px-2 py-1 rounded-full text-[10px] flex-shrink-0 font-black uppercase tracking-wide whitespace-nowrap">
-                              <span className={`w-2 h-2 rounded-full bg-white ${table.status === 'occupied' ? 'animate-pulse' : ''}`} />
-                              {table.status}
+                              <span className={`w-2 h-2 rounded-full bg-white ${effectiveStatus === 'occupied' ? 'animate-pulse' : ''}`} />
+                              {effectiveStatus}
                             </span>
                           </div>
                         </div>
@@ -722,7 +725,7 @@ export default function DashboardPage() {
                             </div>
                           ) : (
                             <div className="mt-3 text-xs font-semibold text-neutral-400 whitespace-nowrap overflow-hidden text-ellipsis">
-                              {table.status === 'available' ? 'Tap to start an order →' : table.status === 'occupied' ? 'Tap to view order →' : table.status === 'billing' ? 'Tap to take payment →' : 'Tap to open →'}
+                              {effectiveStatus === 'available' ? 'Tap to start an order →' : effectiveStatus === 'occupied' ? 'Tap to view order →' : effectiveStatus === 'billing' ? 'Tap to take payment →' : 'Tap to open →'}
                             </div>
                           )}
                         </div>
