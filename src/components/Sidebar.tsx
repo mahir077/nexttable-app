@@ -239,17 +239,17 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </div>
 
         {/* Menu Items */}
-        <nav className="flex-1 py-4">
+        <nav className="flex-1 py-2">
           {menuItems.filter(item => !role || !item.roles || item.roles.includes(role)).map((item) => (
             <Link
               key={item.href}
               href={item.href}
               title={isCollapsed ? item.name : undefined}
-              className={`w-full flex items-center gap-3 px-6 py-3 transition-colors ${
+              className={`w-full flex items-center gap-2.5 px-4 py-2 transition-colors ${
                 item.active ? 'bg-neutral-950 text-white font-bold' : 'text-neutral-500 hover:text-neutral-950 hover:bg-neutral-100'
               } ${isCollapsed ? 'justify-center px-3' : ''}`}
             >
-              <span className={`flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br ${item.color} text-white flex items-center justify-center shadow-sm [[&_svg]:w-4.5 [&_svg]:h-4.5_svg]:w-[18px] [[&_svg]:w-4.5 [&_svg]:h-4.5_svg]:h-[18px]`}>
+              <span className={`flex-shrink-0 w-7 h-7 rounded-md bg-gradient-to-br ${item.color} text-white flex items-center justify-center shadow-sm [[&_svg]:w-4.5 [&_svg]:h-4.5_svg]:w-[18px] [[&_svg]:w-4.5 [&_svg]:h-4.5_svg]:h-[18px]`}>
                 {item.icon}
               </span>
               {!isCollapsed && (
