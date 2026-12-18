@@ -600,16 +600,16 @@ function POSContent() {
                 tabIndex={0}
                 onClick={() => handleOrderTypeChange('dine-in')}
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleOrderTypeChange('dine-in'); } }}
-                className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all min-h-[44px] ${
+                className={`relative p-4 rounded-3xl border-2 cursor-pointer transition-all min-h-[44px] active:scale-[0.98] ${
                   orderType === 'dine-in'
-                    ? 'bg-emerald-50 border-emerald-500 shadow-lg'
-                    : 'bg-white border-slate-200 hover:border-emerald-300'
+                    ? 'bg-gradient-to-br from-emerald-500 to-teal-600 border-transparent text-white shadow-[0_10px_28px_rgba(16,185,129,0.4)] -translate-y-0.5'
+                    : 'bg-white border-slate-200 hover:border-emerald-300 shadow-[0_2px_10px_rgba(15,23,42,0.05)]'
                 }`}
               >
-                <div className="text-3xl mb-2">🍽️</div>
-                <div className="font-bold text-lg text-slate-900">Dine-in</div>
-                <div className="text-xs text-slate-500 mb-2">Eat at restaurant</div>
-                <Link href="/kitchen" className="text-xs text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-1" onClick={e => e.stopPropagation()}>
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg flex items-center justify-center text-2xl mb-3">🍽️</div>
+                <div className="font-black text-lg">Dine-in</div>
+                <div className="text-xs opacity-70 mb-2">Eat at restaurant</div>
+                <Link href="/kitchen" className="text-xs font-black opacity-80 hover:opacity-100 flex items-center gap-1" onClick={e => e.stopPropagation()}>
                   <span>→ Go to KOT</span>
                 </Link>
               </div>
@@ -618,16 +618,16 @@ function POSContent() {
                 tabIndex={0}
                 onClick={() => handleOrderTypeChange('takeaway')}
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleOrderTypeChange('takeaway'); } }}
-                className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all min-h-[44px] ${
+                className={`relative p-4 rounded-3xl border-2 cursor-pointer transition-all min-h-[44px] active:scale-[0.98] ${
                   orderType === 'takeaway'
-                    ? 'bg-emerald-50 border-emerald-500 shadow-lg'
-                    : 'bg-white border-slate-200 hover:border-emerald-300'
+                    ? 'bg-gradient-to-br from-amber-500 to-orange-500 border-transparent text-white shadow-[0_10px_28px_rgba(245,158,11,0.4)] -translate-y-0.5'
+                    : 'bg-white border-slate-200 hover:border-amber-300 shadow-[0_2px_10px_rgba(15,23,42,0.05)]'
                 }`}
               >
-                <div className="text-3xl mb-2">🥡</div>
-                <div className="font-bold text-lg text-slate-900">Takeaway</div>
-                <div className="text-xs text-slate-500 mb-2">Pack and go</div>
-                <Link href="/kitchen" className="text-xs text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-1" onClick={e => e.stopPropagation()}>
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 shadow-lg flex items-center justify-center text-2xl mb-3">🥡</div>
+                <div className="font-black text-lg">Takeaway</div>
+                <div className="text-xs opacity-70 mb-2">Pack and go</div>
+                <Link href="/kitchen" className="text-xs font-black opacity-80 hover:opacity-100 flex items-center gap-1" onClick={e => e.stopPropagation()}>
                   <span>→ Go to KOT</span>
                 </Link>
               </div>
@@ -636,16 +636,16 @@ function POSContent() {
                 tabIndex={0}
                 onClick={() => handleOrderTypeChange('online')}
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleOrderTypeChange('online'); } }}
-                className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all min-h-[44px] ${
+                className={`relative p-4 rounded-3xl border-2 cursor-pointer transition-all min-h-[44px] active:scale-[0.98] ${
                   orderType === 'online'
-                    ? 'bg-emerald-50 border-emerald-500 shadow-lg'
-                    : 'bg-white border-slate-200 hover:border-emerald-300'
+                    ? 'bg-gradient-to-br from-violet-500 to-purple-600 border-transparent text-white shadow-[0_10px_28px_rgba(139,92,246,0.4)] -translate-y-0.5'
+                    : 'bg-white border-slate-200 hover:border-violet-300 shadow-[0_2px_10px_rgba(15,23,42,0.05)]'
                 }`}
               >
-                <div className="text-3xl mb-2">🛵</div>
-                <div className="font-bold text-lg text-slate-900">Online</div>
-                <div className="text-xs text-slate-500 mb-2">Home delivery</div>
-                <Link href="/kitchen" className="text-xs text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-1" onClick={e => e.stopPropagation()}>
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 shadow-lg flex items-center justify-center text-2xl mb-3">🛵</div>
+                <div className="font-black text-lg">Online</div>
+                <div className="text-xs opacity-70 mb-2">Home delivery</div>
+                <Link href="/kitchen" className="text-xs font-black opacity-80 hover:opacity-100 flex items-center gap-1" onClick={e => e.stopPropagation()}>
                   <span>→ Go to KOT</span>
                 </Link>
               </div>
@@ -654,16 +654,16 @@ function POSContent() {
                 tabIndex={0}
                 onClick={() => handleOrderTypeChange('event')}
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleOrderTypeChange('event'); } }}
-                className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all min-h-[44px] ${
+                className={`relative p-4 rounded-3xl border-2 cursor-pointer transition-all min-h-[44px] active:scale-[0.98] ${
                   orderType === 'event'
-                    ? 'bg-emerald-50 border-emerald-500 shadow-lg'
-                    : 'bg-white border-slate-200 hover:border-emerald-300'
+                    ? 'bg-gradient-to-br from-pink-500 to-rose-500 border-transparent text-white shadow-[0_10px_28px_rgba(236,72,153,0.4)] -translate-y-0.5'
+                    : 'bg-white border-slate-200 hover:border-pink-300 shadow-[0_2px_10px_rgba(15,23,42,0.05)]'
                 }`}
               >
-                <div className="text-3xl mb-2">🎉</div>
-                <div className="font-bold text-lg text-slate-900">Event</div>
-                <div className="text-xs text-slate-500 mb-2">Party booking</div>
-                <Link href="/kitchen" className="text-xs text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-1" onClick={e => e.stopPropagation()}>
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 shadow-lg flex items-center justify-center text-2xl mb-3">🎉</div>
+                <div className="font-black text-lg">Event</div>
+                <div className="text-xs opacity-70 mb-2">Party booking</div>
+                <Link href="/kitchen" className="text-xs font-black opacity-80 hover:opacity-100 flex items-center gap-1" onClick={e => e.stopPropagation()}>
                   <span>→ Go to KOT</span>
                 </Link>
               </div>
@@ -877,7 +877,7 @@ function POSContent() {
                 <button
                   type="button"
                   onClick={() => { validateAndSendKOT(); setCartOpen(false); }}
-                  className="w-full min-h-[44px] py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold transition-colors"
+                  className="w-full min-h-[44px] py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 shadow-[0_8px_20px_rgba(5,150,105,0.35)] text-white font-bold transition-colors"
                 >
                   Send KOT
                 </button>
@@ -942,7 +942,7 @@ function POSContent() {
             <button
               type="button"
               onClick={validateAndSendKOT}
-              className="w-full min-h-[44px] py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold transition-colors"
+              className="w-full min-h-[44px] py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 shadow-[0_8px_20px_rgba(5,150,105,0.35)] text-white font-bold transition-colors"
             >
               Send KOT
             </button>
@@ -1037,7 +1037,7 @@ function POSContent() {
             <button
               type="button"
               onClick={() => setKotSuccess(null)}
-              className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold"
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 shadow-[0_8px_20px_rgba(5,150,105,0.35)] text-white font-bold"
             >
               OK
             </button>

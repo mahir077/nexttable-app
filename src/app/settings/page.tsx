@@ -775,7 +775,7 @@ export default function SettingsPage() {
             type="button"
             onClick={handleSaveRestaurantInfo}
             disabled={restaurantInfoLoading || savingRestaurantInfo || !orgId || !user}
-            className="mt-6 px-8 py-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold transition-colors disabled:opacity-60"
+            className="mt-6 px-8 py-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 shadow-[0_8px_20px_rgba(5,150,105,0.35)] text-white font-bold transition-colors disabled:opacity-60"
           >
             {!user && orgId ? 'Log in to save' : !orgId ? 'No organization' : savingRestaurantInfo ? 'Saving…' : restaurantInfoLoading ? 'Loading…' : '💾 Save Restaurant Info'}
           </button>
@@ -923,7 +923,7 @@ export default function SettingsPage() {
                   setFloorForm({ name: '' })
                   setShowFloorModal(true)
                 }}
-                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-blue-500 hover:bg-blue-600 text-white font-bold transition-colors"
+                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 shadow-[0_8px_20px_rgba(14,165,233,0.35)] text-white font-bold transition-colors"
               >
                 ➕ Add Floor
               </button>
@@ -932,7 +932,7 @@ export default function SettingsPage() {
             <div className="overflow-x-auto">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 min-w-0">
               {floors.map(floor => (
-                <div key={floor.id} className="bg-slate-50 rounded-xl p-4 border-2 border-slate-200">
+                <div key={floor.id} className="bg-gradient-to-br from-slate-600 to-neutral-700 shadow-[0_8px_24px_rgba(71,85,105,0.35)] text-white rounded-2xl p-4 min-w-0">
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="font-bold text-lg">{floor.name}</h3>
                     <div className="flex gap-2">
@@ -942,7 +942,7 @@ export default function SettingsPage() {
                           setFloorForm({ name: floor.name })
                           setShowFloorModal(true)
                         }}
-                        className="text-blue-600 hover:text-blue-700 font-bold text-sm"
+                        className="text-white/85 font-black uppercase tracking-wide hover:text-white font-brand whitespace-nowrap font-bold text-sm"
                       >
                         ✏️
                       </button>
@@ -988,7 +988,7 @@ export default function SettingsPage() {
                     })
                     setShowTableModal(true)
                   }}
-                  className="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold transition-colors"
+                  className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 shadow-[0_8px_20px_rgba(5,150,105,0.35)] text-white font-bold transition-colors"
                 >
                   ➕ Add Table
                 </button>
@@ -997,9 +997,9 @@ export default function SettingsPage() {
               <div className="overflow-x-auto">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4 min-w-0">
                   {tables.map(table => (
-                    <div key={table.id} className="bg-slate-50 rounded-xl p-4 border-2 border-slate-200">
+                    <div key={table.id} className="bg-gradient-to-br from-slate-600 to-neutral-700 shadow-[0_8px_24px_rgba(71,85,105,0.35)] text-white rounded-2xl p-4 min-w-0">
                       <div className="text-center mb-3">
-                        <div className="text-3xl font-brand font-black text-emerald-600">
+                        <div className="text-3xl font-brand font-black text-white/85 font-black uppercase tracking-wide">
                           {table.table_number}
                         </div>
                         <div className="text-sm text-slate-600">{table.seats} seats</div>
@@ -1063,7 +1063,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={handleSaveFloor}
-                className="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold"
+                className="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 shadow-[0_8px_20px_rgba(5,150,105,0.35)] text-white font-bold"
               >
                 Save
               </button>
@@ -1143,7 +1143,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={handleSaveTable}
-                className="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold"
+                className="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 shadow-[0_8px_20px_rgba(5,150,105,0.35)] text-white font-bold"
               >
                 Save
               </button>

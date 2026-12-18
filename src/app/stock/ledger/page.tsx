@@ -123,18 +123,18 @@ export default function StockLedgerPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 lg:gap-4 mb-6">
+      <div className="grid grid-cols-3 gap-3 lg:gap-4 mb-6">
         <div className="bg-white rounded-xl p-4 border-2 border-slate-200">
           <div className="text-xs text-slate-500 mb-1">Total Movements</div>
           <div className="text-3xl font-bold text-slate-900">{movements.length}</div>
         </div>
-        <div className="bg-emerald-50 rounded-xl p-4 border-2 border-emerald-200">
-          <div className="text-xs text-emerald-600 mb-1">Total IN</div>
-          <div className="text-2xl lg:text-3xl font-bold text-emerald-700">৳{totalIn.toFixed(2)}</div>
+        <div className="bg-gradient-to-br from-emerald-600 to-teal-500 shadow-[0_8px_24px_rgba(5,150,105,0.35)] text-white rounded-2xl p-4 min-w-0">
+          <div className="text-xs text-white/85 font-black uppercase tracking-wide mb-1">Total IN</div>
+          <div className="text-2xl lg:text-xl sm:text-2xl font-black text-white font-brand whitespace-nowrap">৳{totalIn.toFixed(2)}</div>
         </div>
-        <div className="bg-red-50 rounded-xl p-4 border-2 border-red-200">
-          <div className="text-xs text-red-600 mb-1">Total OUT</div>
-          <div className="text-2xl lg:text-3xl font-bold text-red-700">৳{totalOut.toFixed(2)}</div>
+        <div className="bg-gradient-to-br from-rose-500 to-red-600 shadow-[0_8px_24px_rgba(244,63,94,0.35)] text-white rounded-2xl p-4 min-w-0">
+          <div className="text-xs text-white/85 font-black uppercase tracking-wide mb-1">Total OUT</div>
+          <div className="text-2xl lg:text-xl sm:text-2xl font-black text-white font-brand whitespace-nowrap">৳{totalOut.toFixed(2)}</div>
         </div>
       </div>
 

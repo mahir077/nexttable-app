@@ -246,7 +246,7 @@ export default function StockPage() {
         <div className="flex items-center gap-3 lg:gap-4">
           <BackButton />
           <div>
-            <h1 className="text-2xl lg:text-4xl font-display font-bold tracking-wide text-slate-900">📦 STOCK VALUE</h1>
+            <h1 className="flex items-center gap-3 text-2xl lg:text-3xl font-display font-black tracking-wide text-slate-900"><span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 shadow-lg flex items-center justify-center text-xl flex-shrink-0">📦</span>Stock Value</h1>
             <p className="text-xs lg:text-sm text-slate-600">Value-based inventory tracking</p>
           </div>
         </div>
@@ -260,22 +260,22 @@ export default function StockPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 lg:gap-4 mb-6">
-        <div className="bg-blue-50 rounded-xl p-4 border-2 border-blue-200">
-          <div className="text-xs text-blue-600 mb-1">Current Stock Value</div>
-          <div className="text-2xl lg:text-3xl font-bold text-blue-700">৳{totalStockValue.toFixed(2)}</div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 mb-6">
+        <div className="bg-gradient-to-br from-sky-500 to-blue-600 shadow-[0_8px_24px_rgba(14,165,233,0.35)] text-white rounded-2xl p-4 min-w-0">
+          <div className="text-xs text-white/85 font-black uppercase tracking-wide mb-1">Current Stock Value</div>
+          <div className="text-2xl lg:text-xl sm:text-2xl font-black text-white font-brand whitespace-nowrap">৳{totalStockValue.toFixed(2)}</div>
         </div>
-        <div className="bg-emerald-50 rounded-xl p-4 border-2 border-emerald-200">
-          <div className="text-xs text-emerald-600 mb-1">Total IN (Purchases)</div>
-          <div className="text-2xl lg:text-3xl font-bold text-emerald-700">৳{totalInValue.toFixed(2)}</div>
+        <div className="bg-gradient-to-br from-emerald-600 to-teal-500 shadow-[0_8px_24px_rgba(5,150,105,0.35)] text-white rounded-2xl p-4 min-w-0">
+          <div className="text-xs text-white/85 font-black uppercase tracking-wide mb-1">Total IN (Purchases)</div>
+          <div className="text-2xl lg:text-xl sm:text-2xl font-black text-white font-brand whitespace-nowrap">৳{totalInValue.toFixed(2)}</div>
         </div>
-        <div className="bg-red-50 rounded-xl p-4 border-2 border-red-200">
-          <div className="text-xs text-red-600 mb-1">Total OUT (Sales)</div>
-          <div className="text-2xl lg:text-3xl font-bold text-red-700">৳{totalOutValue.toFixed(2)}</div>
+        <div className="bg-gradient-to-br from-rose-500 to-red-600 shadow-[0_8px_24px_rgba(244,63,94,0.35)] text-white rounded-2xl p-4 min-w-0">
+          <div className="text-xs text-white/85 font-black uppercase tracking-wide mb-1">Total OUT (Sales)</div>
+          <div className="text-2xl lg:text-xl sm:text-2xl font-black text-white font-brand whitespace-nowrap">৳{totalOutValue.toFixed(2)}</div>
         </div>
-        <div className="bg-purple-50 rounded-xl p-4 border-2 border-purple-200">
-          <div className="text-xs text-purple-600 mb-1">Total Items</div>
-          <div className="text-2xl lg:text-3xl font-bold text-purple-700">{stockData.length}</div>
+        <div className="bg-gradient-to-br from-violet-500 to-purple-600 shadow-[0_8px_24px_rgba(139,92,246,0.35)] text-white rounded-2xl p-4 min-w-0">
+          <div className="text-xs text-white/85 font-black uppercase tracking-wide mb-1">Total Items</div>
+          <div className="text-2xl lg:text-xl sm:text-2xl font-black text-white font-brand whitespace-nowrap">{stockData.length}</div>
         </div>
       </div>
 

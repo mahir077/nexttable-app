@@ -151,7 +151,7 @@ export default function SuppliersPage() {
         <div className="flex items-center gap-3 lg:gap-4">
           <BackButton />
           <div>
-            <h1 className="text-2xl lg:text-4xl font-display font-bold tracking-wide text-slate-900">🏢 SUPPLIERS</h1>
+            <h1 className="flex items-center gap-3 text-2xl lg:text-3xl font-display font-black tracking-wide text-slate-900"><span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-sky-600 shadow-lg flex items-center justify-center text-xl flex-shrink-0">🏢</span>Suppliers</h1>
             <p className="text-xs lg:text-sm text-slate-600">Manage your suppliers</p>
           </div>
         </div>
@@ -174,15 +174,15 @@ export default function SuppliersPage() {
           <div className="text-xs text-slate-500 mb-1">Total Suppliers</div>
           <div className="text-3xl font-bold text-slate-900">{suppliers.length}</div>
         </div>
-        <div className="bg-emerald-50 rounded-xl p-4 border-2 border-emerald-200">
-          <div className="text-xs text-emerald-600 mb-1">Active</div>
-          <div className="text-3xl font-bold text-emerald-700">
+        <div className="bg-gradient-to-br from-emerald-600 to-teal-500 shadow-[0_8px_24px_rgba(5,150,105,0.35)] text-white rounded-2xl p-4 min-w-0">
+          <div className="text-xs text-white/85 font-black uppercase tracking-wide mb-1">Active</div>
+          <div className="text-xl sm:text-2xl font-black text-white font-brand whitespace-nowrap">
             {suppliers.filter(s => s.is_active).length}
           </div>
         </div>
-        <div className="bg-red-50 rounded-xl p-4 border-2 border-red-200">
-          <div className="text-xs text-red-600 mb-1">Inactive</div>
-          <div className="text-3xl font-bold text-red-700">
+        <div className="bg-gradient-to-br from-rose-500 to-red-600 shadow-[0_8px_24px_rgba(244,63,94,0.35)] text-white rounded-2xl p-4 min-w-0">
+          <div className="text-xs text-white/85 font-black uppercase tracking-wide mb-1">Inactive</div>
+          <div className="text-xl sm:text-2xl font-black text-white font-brand whitespace-nowrap">
             {suppliers.filter(s => !s.is_active).length}
           </div>
         </div>

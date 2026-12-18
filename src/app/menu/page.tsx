@@ -372,7 +372,7 @@ export default function MenuManagementPage() {
       <div className="mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-center gap-4">
           <BackButton />
-          <h1 className="text-3xl lg:text-4xl font-display font-bold tracking-wide text-slate-900">🍽️ MENU</h1>
+          <h1 className="flex items-center gap-3 text-2xl lg:text-3xl font-display font-black tracking-wide text-slate-900"><span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-pink-600 shadow-lg flex items-center justify-center text-xl flex-shrink-0">🍽️</span>Menu</h1>
         </div>
         <button
           type="button"
@@ -381,27 +381,27 @@ export default function MenuManagementPage() {
             setEditingItem(null)
             setShowAddModal(true)
           }}
-          className="w-full lg:w-auto px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg font-bold transition-colors"
+          className="w-full lg:w-auto px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 shadow-[0_8px_20px_rgba(5,150,105,0.35)] text-white rounded-lg font-bold transition-colors"
         >
           + Add Item
         </button>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <div className="bg-white rounded-2xl p-6 border-2 border-slate-200">
-            <div className="text-sm text-slate-500 mb-1">TOTAL ITEMS</div>
-            <div className="text-3xl font-brand font-black text-slate-900">{menuItems.length}</div>
+      <div className="grid grid-cols-3 gap-3 mb-6">
+          <div className="bg-gradient-to-br from-fuchsia-500 to-pink-600 shadow-[0_8px_24px_rgba(217,70,239,0.35)] text-white rounded-2xl p-4 min-w-0">
+            <div className="text-xs text-white/85 font-black uppercase tracking-wide mb-1">Total Items</div>
+            <div className="text-2xl font-brand font-black text-white">{menuItems.length}</div>
           </div>
-          <div className="bg-white rounded-2xl p-6 border-2 border-slate-200">
-            <div className="text-sm text-slate-500 mb-1">AVAILABLE</div>
-            <div className="text-3xl font-brand font-black text-emerald-600">
+          <div className="bg-gradient-to-br from-emerald-600 to-teal-500 shadow-[0_8px_24px_rgba(5,150,105,0.35)] text-white rounded-2xl p-4 min-w-0">
+            <div className="text-xs text-white/85 font-black uppercase tracking-wide mb-1">Available</div>
+            <div className="text-2xl font-brand font-black text-white">
               {menuItems.filter(i => i.is_available).length}
             </div>
           </div>
-          <div className="bg-white rounded-2xl p-6 border-2 border-slate-200">
-            <div className="text-sm text-slate-500 mb-1">OUT OF STOCK</div>
-            <div className="text-3xl font-brand font-black text-rose-600">
+          <div className="bg-gradient-to-br from-rose-500 to-red-600 shadow-[0_8px_24px_rgba(244,63,94,0.35)] text-white rounded-2xl p-4 min-w-0">
+            <div className="text-xs text-white/85 font-black uppercase tracking-wide mb-1">Out of Stock</div>
+            <div className="text-2xl font-brand font-black text-white">
               {menuItems.filter(i => !i.is_available).length}
             </div>
           </div>
@@ -443,7 +443,7 @@ export default function MenuManagementPage() {
           <button
             type="button"
             onClick={() => setShowCategoryModal(true)}
-            className="flex-shrink-0 px-4 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white font-bold text-sm whitespace-nowrap"
+            className="flex-shrink-0 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 shadow-[0_8px_20px_rgba(14,165,233,0.35)] text-white font-bold text-sm whitespace-nowrap"
           >
             + Add Category
           </button>
@@ -537,7 +537,7 @@ export default function MenuManagementPage() {
           <button
             type="button"
             onClick={() => setShowCategoryForm(!showCategoryForm)}
-            className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-sm font-bold transition-colors"
+            className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 shadow-[0_8px_20px_rgba(5,150,105,0.35)] text-white rounded-lg text-sm font-bold transition-colors"
           >
             + Add Category
           </button>
@@ -553,7 +553,7 @@ export default function MenuManagementPage() {
               required
               className="flex-1 px-3 py-2 border-2 border-slate-200 rounded-lg text-slate-900 focus:border-emerald-500 focus:outline-none"
             />
-            <button type="submit" className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg font-bold transition-colors">
+            <button type="submit" className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 shadow-[0_8px_20px_rgba(5,150,105,0.35)] text-white rounded-lg font-bold transition-colors">
               Add
             </button>
           </form>
@@ -660,7 +660,7 @@ export default function MenuManagementPage() {
       {showAddModal && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowAddModal(false)}>
           <div className="bg-white rounded-2xl lg:rounded-3xl p-4 lg:p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-2xl lg:text-3xl font-brand font-black text-slate-900 mb-6">
+            <h2 className="text-2xl lg:text-2xl font-brand font-black text-white mb-6">
               {editingItem ? '✏️ Edit Item' : '➕ Add New Item'}
             </h2>
 
@@ -794,7 +794,7 @@ export default function MenuManagementPage() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold transition-colors"
+                  className="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 shadow-[0_8px_20px_rgba(5,150,105,0.35)] text-white font-bold transition-colors"
                 >
                   {editingItem ? '💾 Save Changes' : '➕ Add Item'}
                 </button>

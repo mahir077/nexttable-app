@@ -469,7 +469,7 @@ export default function OrdersPage() {
               <div className="flex gap-3">
                 <button
                   onClick={() => printReceipt(true)}
-                  className="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold transition-colors"
+                  className="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 shadow-[0_8px_20px_rgba(5,150,105,0.35)] text-white font-bold transition-colors"
                 >
                   🖨️ Print (open drawer)
                 </button>

@@ -581,7 +581,7 @@ export default function BillingPage() {
         <div className="flex items-center gap-3 lg:gap-4">
           <BackButton />
           <div>
-            <h1 className="text-2xl lg:text-4xl font-display font-bold tracking-wide text-slate-900">💰 BILLING HUB</h1>
+            <h1 className="flex items-center gap-3 text-2xl lg:text-3xl font-display font-black tracking-wide text-slate-900"><span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-500 shadow-lg flex items-center justify-center text-xl flex-shrink-0">💰</span>Billing Hub</h1>
             <p className="text-xs lg:text-sm text-slate-600">Pending bills & checkout</p>
           </div>
         </div>
@@ -619,13 +619,13 @@ export default function BillingPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4 mb-6">
-        <div className="bg-red-50 rounded-xl p-4 border-2 border-red-200">
-          <div className="text-xs text-red-600 mb-1">Pending Bills</div>
-          <div className="text-3xl font-bold text-red-700">{orders.length}</div>
+        <div className="bg-gradient-to-br from-rose-500 to-red-600 shadow-[0_8px_24px_rgba(244,63,94,0.35)] text-white rounded-2xl p-4 min-w-0">
+          <div className="text-xs text-white/85 font-black uppercase tracking-wide mb-1">Pending Bills</div>
+          <div className="text-xl sm:text-2xl font-black text-white font-brand whitespace-nowrap">{orders.length}</div>
         </div>
-        <div className="bg-blue-50 rounded-xl p-4 border-2 border-blue-200">
-          <div className="text-xs text-blue-600 mb-1">Total Amount</div>
-          <div className="text-2xl lg:text-3xl font-bold text-blue-700">৳{pendingAmount.toFixed(2)}</div>
+        <div className="bg-gradient-to-br from-sky-500 to-blue-600 shadow-[0_8px_24px_rgba(14,165,233,0.35)] text-white rounded-2xl p-4 min-w-0">
+          <div className="text-xs text-white/85 font-black uppercase tracking-wide mb-1">Total Amount</div>
+          <div className="text-2xl lg:text-xl sm:text-2xl font-black text-white font-brand whitespace-nowrap">৳{pendingAmount.toFixed(2)}</div>
         </div>
       </div>
 
