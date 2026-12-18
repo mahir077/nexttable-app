@@ -376,16 +376,16 @@ export default function ReportsPage() {
 
           {activeTab === 'payment-methods' && (
             <div className="grid grid-cols-3 gap-3 lg:gap-4">
-              <div className="bg-white rounded-xl p-4 lg:p-6 border-2 border-emerald-200">
-                <div className="text-sm text-emerald-700 font-semibold mb-2">💵 Cash</div>
+              <div className="relative overflow-hidden bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl p-4 lg:p-6 shadow-[0_12px_32px_rgba(16,185,129,0.35)]">
+                <div className="text-xs uppercase tracking-wider text-white/85 font-bold mb-1">💵 Cash</div>
                 <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{cashSales.toFixed(2)}</div>
               </div>
-              <div className="bg-white rounded-xl p-4 lg:p-6 border-2 border-blue-200">
-                <div className="text-sm text-blue-700 font-semibold mb-2">💳 Card</div>
+              <div className="relative overflow-hidden bg-gradient-to-br from-sky-500 to-blue-600 rounded-3xl p-4 lg:p-6 shadow-[0_12px_32px_rgba(14,165,233,0.35)]">
+                <div className="text-xs uppercase tracking-wider text-white/85 font-bold mb-1">💳 Card</div>
                 <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{cardSales.toFixed(2)}</div>
               </div>
-              <div className="bg-white rounded-xl p-4 lg:p-6 border-2 border-blue-200">
-                <div className="text-sm text-blue-700 font-semibold mb-2">📱 Mobile</div>
+              <div className="relative overflow-hidden bg-gradient-to-br from-amber-500 to-orange-600 rounded-3xl p-4 lg:p-6 shadow-[0_12px_32px_rgba(245,158,11,0.35)]">
+                <div className="text-xs uppercase tracking-wider text-white/85 font-bold mb-1">📱 Mobile</div>
                 <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{mobileSales.toFixed(2)}</div>
               </div>
             </div>

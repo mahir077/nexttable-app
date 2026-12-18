@@ -37,6 +37,7 @@ export default function ReportsSummaryPage() {
   const orgId = organization?.id ?? (typeof window !== 'undefined' ? localStorage.getItem('current_organization_id') : null)
   const [activeTab, setActiveTab] = useState('daily-sales')
   const [orders, setOrders] = useState<OrderWithItems[]>([])
+  const [tenderSums, setTenderSums] = useState<Record<string, number> | null>(null)
   const [stockValue, setStockValue] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
   const [dateFilter, setDateFilter] = useState('today')
@@ -150,6 +151,30 @@ export default function ReportsSummaryPage() {
     }
   }
 
+  useEffect(() => {
+    const paidIds = orders.filter(o => o.status === 'paid').map(o => o.id)
+    if (!orgId || paidIds.length === 0) { setTenderSums(null); return }
+    let cancelled = false
+    supabase.from('order_payments').select('method, amount, order_id')
+      .eq('organization_id', orgId).in('order_id', paidIds)
+      .then(({ data, error }: { data: { method: string; amount: number; order_id: string }[] | null; error: unknown }) => {
+        if (cancelled || error || !data) return
+        const sums: Record<string, number> = {}
+        const covered = new Set<string>()
+        data.forEach(row => {
+          sums[row.method] = (sums[row.method] ?? 0) + Number(row.amount || 0)
+          covered.add(row.order_id)
+        })
+        orders.filter(o => o.status === 'paid' && !covered.has(o.id)).forEach(o => {
+          const m = o.payment_method ?? 'cash'
+          if (!m.includes('+')) sums[m] = (sums[m] ?? 0) + (o.final_total ?? o.total ?? 0)
+        })
+        setTenderSums(sums)
+      })
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orders, orgId])
+
   const paidOrders = orders.filter(o => o.status === 'paid')
   const totalRevenue = paidOrders.reduce((sum, o) => sum + (o.final_total ?? o.total ?? 0), 0)
   const totalOrders = paidOrders.length
@@ -166,9 +191,9 @@ export default function ReportsSummaryPage() {
   }, 0)
   const grossProfit = totalRevenue - totalCost
 
-  const cashSales = paidOrders.filter(o => o.payment_method === 'cash').reduce((sum, o) => sum + (o.final_total ?? o.total ?? 0), 0)
-  const cardSales = paidOrders.filter(o => o.payment_method === 'card').reduce((sum, o) => sum + (o.final_total ?? o.total ?? 0), 0)
-  const mobileSales = paidOrders.filter(o => o.payment_method === 'mobile').reduce((sum, o) => sum + (o.final_total ?? o.total ?? 0), 0)
+  const cashSales = tenderSums ? (tenderSums['cash'] ?? 0) : paidOrders.filter(o => o.payment_method === 'cash').reduce((sum, o) => sum + (o.final_total ?? o.total ?? 0), 0)
+  const cardSales = tenderSums ? (tenderSums['card'] ?? 0) : paidOrders.filter(o => o.payment_method === 'card').reduce((sum, o) => sum + (o.final_total ?? o.total ?? 0), 0)
+  const mobileSales = tenderSums ? (tenderSums['mobile'] ?? 0) : paidOrders.filter(o => o.payment_method === 'mobile').reduce((sum, o) => sum + (o.final_total ?? o.total ?? 0), 0)
 
   const itemSales: Record<string, { name: string; quantity: number; revenue: number }> = {}
   paidOrders.forEach(order => {
@@ -406,20 +431,20 @@ export default function ReportsSummaryPage() {
           {/* Payment Methods Tab */}
           {activeTab === 'payment-methods' && (
             <div className="grid grid-cols-3 gap-3 lg:gap-4">
-              <div className="bg-white rounded-xl p-4 lg:p-6 border-2 border-emerald-200">
-                <div className="text-sm text-emerald-600 mb-2">💵 Cash</div>
+              <div className="relative overflow-hidden bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl p-4 lg:p-6 shadow-[0_12px_32px_rgba(16,185,129,0.35)]">
+                <div className="text-xs uppercase tracking-wider text-white/85 font-bold mb-1">💵 Cash</div>
                 <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">
                   ৳{cashSales.toFixed(2)}
                 </div>
               </div>
-              <div className="bg-white rounded-xl p-4 lg:p-6 border-2 border-blue-200">
-                <div className="text-sm text-blue-600 mb-2">💳 Card</div>
+              <div className="relative overflow-hidden bg-gradient-to-br from-sky-500 to-blue-600 rounded-3xl p-4 lg:p-6 shadow-[0_12px_32px_rgba(14,165,233,0.35)]">
+                <div className="text-xs uppercase tracking-wider text-white/85 font-bold mb-1">💳 Card</div>
                 <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">
                   ৳{cardSales.toFixed(2)}
                 </div>
               </div>
-              <div className="bg-white rounded-xl p-4 lg:p-6 border-2 border-blue-200">
-                <div className="text-sm text-blue-600 mb-2">📱 Mobile</div>
+              <div className="relative overflow-hidden bg-gradient-to-br from-amber-500 to-orange-600 rounded-3xl p-4 lg:p-6 shadow-[0_12px_32px_rgba(245,158,11,0.35)]">
+                <div className="text-xs uppercase tracking-wider text-white/85 font-bold mb-1">📱 Mobile</div>
                 <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">
                   ৳{mobileSales.toFixed(2)}
                 </div>
