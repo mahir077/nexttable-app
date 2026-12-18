@@ -74,7 +74,7 @@ export default function OrdersPage() {
     // Search filter
     if (searchQuery) {
       filtered = filtered.filter(order =>
-        order.order_number.toLowerCase().includes(searchQuery.toLowerCase())
+        (order.order_number ?? '').toLowerCase().includes(searchQuery.toLowerCase())
       )
     }
 

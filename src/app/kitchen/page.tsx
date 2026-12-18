@@ -64,6 +64,7 @@ interface EditLineItem {
 export default function KitchenPage() {
   const { organization, organizations } = useAuth()
   const [orders, setOrders] = useState<Order[]>([])
+  const [itemsByOrder, setItemsByOrder] = useState<Record<string, { item_name: string; quantity: number }[]>>({})
   const [selectedOrder, setSelectedOrder] = useState<{ order: Order; items: OrderItem[] } | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -363,6 +364,22 @@ export default function KitchenPage() {
       const activeStatuses = ['pending', 'ready', 'served', 'rejected']
       const data = await getOrders(orgId, activeStatuses)
       setOrders(data ?? [])
+      // Item lines for cards (kitchen needs to see WHAT to cook)
+      const ids = (data ?? []).map(o => o.id)
+      if (ids.length > 0) {
+        const { data: itemRows } = await supabase
+          .from('order_items')
+          .select('order_id, item_name, quantity')
+          .eq('organization_id', orgId)
+          .in('order_id', ids)
+        const grouped: Record<string, { item_name: string; quantity: number }[]> = {}
+        ;(itemRows ?? []).forEach((r: { order_id: string; item_name: string; quantity: number }) => {
+          ;(grouped[r.order_id] ??= []).push({ item_name: r.item_name, quantity: r.quantity })
+        })
+        setItemsByOrder(grouped)
+      } else {
+        setItemsByOrder({})
+      }
     } catch (error) {
       console.error('❌ Error fetching kitchen orders:', error)
       showToast('Could not load orders. Check console.', 'error')
@@ -584,6 +601,7 @@ export default function KitchenPage() {
         throw itemsError
       }
       setShowAddModal(false)
+      showToast('✅ Order created', 'success')
       fetchOrders()
     } catch (e) {
       console.error(e)
@@ -815,7 +833,7 @@ export default function KitchenPage() {
         >
           <div className="flex justify-between items-start gap-2 mb-2">
             <span className="text-base font-black text-slate-900 truncate min-w-0 tabular-nums">
-              {order.order_number}
+              {order.order_number ?? 'New Order'}
             </span>
             {order.channel === 'foodpanda' && (
               <span className="flex-shrink-0 px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 text-[11px] font-black">🐼 FOODPANDA</span>
@@ -831,6 +849,16 @@ export default function KitchenPage() {
             </svg>
             <span>{formatTime(order.created_at)}</span>
           </div>
+          {(itemsByOrder[order.id] ?? []).length > 0 && (
+            <div className="my-2 space-y-1">
+              {(itemsByOrder[order.id] ?? []).map((it, i) => (
+                <div key={i} className="flex items-center justify-between text-sm font-semibold text-slate-700 bg-slate-50 rounded-lg px-2.5 py-1.5">
+                  <span className="truncate">{it.item_name}</span>
+                  <span className="font-black text-emerald-600 tabular-nums">×{it.quantity}</span>
+                </div>
+              ))}
+            </div>
+          )}
           <div className="text-lg font-bold text-slate-900 tracking-tight">৳{order.total.toFixed(2)}</div>
         </div>
         <div className="flex flex-col gap-2 mt-3 pt-3 border-t border-slate-100">
@@ -1069,7 +1097,7 @@ export default function KitchenPage() {
               <div>
                 <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Order details</div>
                 <div className="text-3xl lg:text-4xl font-brand font-black text-white tabular-nums">
-                  #{selectedOrder.order.order_number.replace('ORD', '')}
+                  #{(selectedOrder.order.order_number ?? 'New').replace('ORD-', '')}
                 </div>
                 <div className="mt-2 text-sm font-bold text-emerald-400">
                   🪑 {getOrderTableLabel(selectedOrder.order)}
