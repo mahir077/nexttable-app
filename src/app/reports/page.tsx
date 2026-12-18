@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { ensureSession } from '@/lib/supabase-client'
+import { supabase, ensureSession } from '@/lib/supabase-client'
 import BackButton from '@/components/BackButton'
 import { useAuth } from '@/contexts/AuthContext'
 import {
@@ -46,6 +46,7 @@ export default function ReportsPage() {
   const orgId = organization?.id ?? (typeof window !== 'undefined' ? localStorage.getItem('current_organization_id') : null)
   const [activeTab, setActiveTab] = useState('daily-sales')
   const [orders, setOrders] = useState<OrderWithItems[]>([])
+  const [tenderSums, setTenderSums] = useState<Record<string, number> | null>(null)
   const [stockData, setStockData] = useState<{ opening_value?: number; total_in_value?: number; total_out_value?: number; current_value?: number; menu_item?: { name?: string; category?: string } }[]>([])
   const [purchases, setPurchases] = useState<{ total_amount?: number; purchase_date?: string }[]>([])
   const [loading, setLoading] = useState(true)
@@ -139,13 +140,40 @@ export default function ReportsPage() {
     }
   }
 
+  // Exact tender amounts (split payments) from order_payments;
+  // orders.payment_method like 'cash+card' cannot be apportioned.
+  useEffect(() => {
+    const paidIds = orders.filter(o => o.status === 'paid').map(o => o.id)
+    if (!orgId || paidIds.length === 0) { setTenderSums(null); return }
+    let cancelled = false
+    supabase.from('order_payments').select('method, amount, order_id')
+      .eq('organization_id', orgId).in('order_id', paidIds)
+      .then(({ data, error }: { data: { method: string; amount: number; order_id: string }[] | null; error: unknown }) => {
+        if (cancelled || error || !data) return
+        const sums: Record<string, number> = {}
+        const covered = new Set<string>()
+        data.forEach((row: { method: string; amount: number; order_id: string }) => {
+          sums[row.method] = (sums[row.method] ?? 0) + Number(row.amount || 0)
+          covered.add(row.order_id)
+        })
+        // Legacy paid orders without tender rows: count by method
+        orders.filter(o => o.status === 'paid' && !covered.has(o.id)).forEach(o => {
+          const m = o.payment_method ?? 'cash'
+          if (!m.includes('+')) sums[m] = (sums[m] ?? 0) + (o.final_total ?? o.total ?? 0)
+        })
+        setTenderSums(sums)
+      })
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orders, orgId])
+
   const paidOrders = orders.filter(o => o.status === 'paid')
   const totalRevenue = paidOrders.reduce((sum, o) => sum + (o.final_total ?? o.total ?? 0), 0)
   const totalOrders = paidOrders.length
   const avgOrder = totalOrders > 0 ? totalRevenue / totalOrders : 0
-  const cashSales = paidOrders.filter(o => o.payment_method === 'cash').reduce((sum, o) => sum + (o.final_total ?? o.total ?? 0), 0)
-  const cardSales = paidOrders.filter(o => o.payment_method === 'card').reduce((sum, o) => sum + (o.final_total ?? o.total ?? 0), 0)
-  const mobileSales = paidOrders.filter(o => o.payment_method === 'mobile').reduce((sum, o) => sum + (o.final_total ?? o.total ?? 0), 0)
+  const cashSales = tenderSums ? (tenderSums['cash'] ?? 0) : paidOrders.filter(o => o.payment_method === 'cash').reduce((sum, o) => sum + (o.final_total ?? o.total ?? 0), 0)
+  const cardSales = tenderSums ? (tenderSums['card'] ?? 0) : paidOrders.filter(o => o.payment_method === 'card').reduce((sum, o) => sum + (o.final_total ?? o.total ?? 0), 0)
+  const mobileSales = tenderSums ? (tenderSums['mobile'] ?? 0) : paidOrders.filter(o => o.payment_method === 'mobile').reduce((sum, o) => sum + (o.final_total ?? o.total ?? 0), 0)
 
   const itemSales: Record<string, { name: string; quantity: number; revenue: number; cost: number }> = {}
   paidOrders.forEach(order => {

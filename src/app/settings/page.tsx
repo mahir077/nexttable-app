@@ -6,6 +6,7 @@ import { getTablesByFloor, Floor, Table } from '@/app/lib/api/tables'
 import { getCashDrawerUrl, setCashDrawerUrl as saveCashDrawerUrl } from '@/app/lib/cashDrawer'
 import BackButton from '@/components/BackButton'
 import Toast from '@/components/Toast'
+import ConfirmModal, { type PendingConfirm } from '@/components/ConfirmModal'
 import { useToast } from '@/hooks/useToast'
 import { ensureSession } from '@/lib/supabase-client'
 import StaffManager from '@/components/StaffManager'
@@ -119,6 +120,7 @@ export default function SettingsPage() {
   const [invoiceSettings, setInvoiceSettings] = useState<InvoiceSettings>(defaultInvoiceSettings)
 
   const { toast, showToast, hideToast } = useToast()
+  const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null)
 
   // Fetch data when org is available
   useEffect(() => {
@@ -438,8 +440,15 @@ export default function SettingsPage() {
   }
 
   // Delete Floor
-  const handleDeleteFloor = async (floor: Floor) => {
-    if (!confirm(`Delete floor "${floor.name}"? This will delete all tables on this floor.`)) return
+  const handleDeleteFloor = (floor: Floor) => {
+    setPendingConfirm({
+      title: `Delete floor "${floor.name}"?`,
+      message: 'This will delete all tables on this floor.',
+      action: () => deleteFloor(floor),
+    })
+  }
+
+  const deleteFloor = async (floor: Floor) => {
     if (!orgId) return
     if (floor.id.startsWith('temp-')) {
       setFloors(prev => prev.filter(f => f.id !== floor.id))
@@ -544,8 +553,15 @@ export default function SettingsPage() {
   }
 
   // Delete Table
-  const handleDeleteTable = async (table: Table) => {
-    if (!confirm(`Delete Table ${table.table_number}?`)) return
+  const handleDeleteTable = (table: Table) => {
+    setPendingConfirm({
+      title: `Delete Table ${table.table_number}?`,
+      message: 'This table will be removed.',
+      action: () => deleteTableRow(table),
+    })
+  }
+
+  const deleteTableRow = async (table: Table) => {
 
     const prevTables = tables
     setTables(prev => prev.filter(t => t.id !== table.id))
@@ -1152,6 +1168,7 @@ export default function SettingsPage() {
         </div>
       )}
       {toast && <Toast message={toast.message} type={toast.type} onClose={hideToast} />}
+      <ConfirmModal pending={pendingConfirm} onClose={() => setPendingConfirm(null)} />
     </div>
   )
 }

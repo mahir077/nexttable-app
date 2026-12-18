@@ -6,6 +6,7 @@ import BackButton from '@/components/BackButton'
 import { useAuth } from '@/contexts/AuthContext'
 import { useToast } from '@/hooks/useToast'
 import Toast from '@/components/Toast'
+import ConfirmModal, { type PendingConfirm } from '@/components/ConfirmModal'
 import {
   fetchPendingReservations,
   createReservation,
@@ -47,6 +48,7 @@ export default function ReservationsPage() {
   const [guestCount, setGuestCount] = useState('')
   const [specialRequests, setSpecialRequests] = useState('')
   const { toast, showToast, hideToast } = useToast()
+  const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null)
 
   useEffect(() => {
     if (orgId) {
@@ -100,7 +102,7 @@ export default function ReservationsPage() {
     })
 
     if (!error) {
-      alert('✅ Reservation created!')
+      showToast('Reservation created!', 'success')
       setShowForm(false)
       fetchReservations()
       setDate('')
@@ -111,7 +113,7 @@ export default function ReservationsPage() {
       setGuestCount('')
       setSpecialRequests('')
     } else {
-      alert('Failed to create reservation: ' + error.message)
+      showToast('Failed to create reservation: ' + error.message, 'error')
     }
   }
 
@@ -119,15 +121,20 @@ export default function ReservationsPage() {
     if (orgId) {
       await markReservationArrived(orgId, reservation.id, reservation.table_id)
     }
-    alert('✅ Guest arrived!')
+    showToast('Guest arrived!', 'success')
     fetchReservations()
   }
 
-  const cancelReservation = async (id: string) => {
-    if (confirm('Cancel this reservation?')) {
-      if (orgId) await cancelReservationById(orgId, id)
-      fetchReservations()
-    }
+  const cancelReservation = (id: string) => {
+    setPendingConfirm({
+      title: 'Cancel this reservation?',
+      message: 'The table will be freed.',
+      confirmLabel: 'Cancel Reservation',
+      action: async () => {
+        if (orgId) await cancelReservationById(orgId, id)
+        fetchReservations()
+      },
+    })
   }
 
   return (
@@ -350,6 +357,7 @@ export default function ReservationsPage() {
         )}
       </div>
       {toast && <Toast message={toast.message} type={toast.type} onClose={hideToast} />}
+      <ConfirmModal pending={pendingConfirm} onClose={() => setPendingConfirm(null)} />
     </div>
   )
 }

@@ -134,7 +134,6 @@ export default function ReportsSummaryPage() {
         const { data: fallbackData, error: fallbackError } = await fallback
         if (fallbackError) {
           console.error('Error fetching orders:', fallbackError)
-          alert('Error loading reports: ' + fallbackError.message)
           setOrders([])
           return
         }

@@ -5,6 +5,9 @@ import { supabase, ensureSession } from '@/lib/supabase-client'
 import { getOrderWithItems } from '@/app/lib/api/orders'
 import { openCashDrawer } from '@/app/lib/cashDrawer'
 import BackButton from '@/components/BackButton'
+import ConfirmModal, { type PendingConfirm } from '@/components/ConfirmModal'
+import Toast from '@/components/Toast'
+import { useToast } from '@/hooks/useToast'
 import { useAuth } from '@/contexts/AuthContext'
 
 interface Order {
@@ -45,6 +48,8 @@ export default function OrdersPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedOrder, setSelectedOrder] = useState<OrderWithItems | null>(null)
   const [showModal, setShowModal] = useState(false)
+  const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null)
+  const { toast, showToast, hideToast } = useToast()
 
   // Filter states
   const [selectedYear, setSelectedYear] = useState<string>('all')
@@ -137,8 +142,15 @@ export default function OrdersPage() {
     }
   }
 
-  const handleDelete = async (orderId: string, orderNumber: string) => {
-    if (!confirm(`Delete Order ${orderNumber}?\n\nThis action cannot be undone.`)) return
+  const handleDelete = (orderId: string, orderNumber: string) => {
+    setPendingConfirm({
+      title: `Delete Order ${orderNumber}?`,
+      message: 'This action cannot be undone.',
+      action: () => deleteOrder(orderId),
+    })
+  }
+
+  const deleteOrder = async (orderId: string) => {
     if (!orgId) return
     try {
       const { error } = await supabase
@@ -149,16 +161,16 @@ export default function OrdersPage() {
 
       if (error) throw error
       
-      alert('✅ Order deleted successfully!')
+      showToast('Order deleted successfully!', 'success')
       fetchOrders()
     } catch (error) {
       console.error('Error deleting order:', error)
-      alert('❌ Failed to delete order')
+      showToast('Failed to delete order', 'error')
     }
   }
 
-  const handleEdit = (orderId: string) => {
-    alert('Edit functionality coming in Week 4!\n\nWill allow:\n- Change order items\n- Update quantities\n- Adjust prices\n- Modify payment method')
+  const handleEdit = () => {
+    showToast('Edit items from the Kitchen (KOT) screen', 'info')
   }
 
   const formatDate = (dateString: string) => {
@@ -187,6 +199,8 @@ export default function OrdersPage() {
 
   return (
     <div className="min-h-screen bg-neutral-50 p-4 sm:p-6">
+      {toast && <Toast message={toast.message} type={toast.type} onClose={hideToast} />}
+      <ConfirmModal pending={pendingConfirm} onClose={() => setPendingConfirm(null)} />
       {/* Header */}
       <div className="mb-6 flex items-center gap-4">
         <BackButton />
@@ -346,7 +360,7 @@ export default function OrdersPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleEdit(order.id)}
+                          onClick={() => handleEdit()}
                           className="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white text-xs font-bold transition-colors"
                         >
                           Edit

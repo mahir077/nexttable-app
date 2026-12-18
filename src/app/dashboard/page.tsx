@@ -9,6 +9,8 @@ import { getTodayStats, getWeeklyStats } from '@/app/lib/api/orders'
 import type { Order } from '@/app/lib/api/orders'
 import TableModal from '@/components/TableModal'
 import LoadingSpinner from '@/components/LoadingSpinner'
+import Toast from '@/components/Toast'
+import { useToast } from '@/hooks/useToast'
 import { useAuth } from '@/contexts/AuthContext'
 import { fetchRestaurantDisplayName } from '@/app/lib/db/org'
 import {
@@ -35,6 +37,7 @@ interface TodayStats {
 export default function DashboardPage() {
   const router = useRouter()
   const { user, organization, loading: authLoading, isSuperAdmin, role } = useAuth()
+  const { toast, showToast, hideToast } = useToast()
   // Role gates mirror Sidebar's model. role is null while loading / no staff
   // row; Sidebar shows everything then, so do the same here.
   const canPOS = !role || ['owner', 'manager', 'cashier', 'waiter', 'staff'].includes(role)
@@ -301,7 +304,7 @@ export default function DashboardPage() {
       )
     } catch (error) {
       console.error('Error updating table status:', error)
-      alert('Failed to update table status')
+      showToast('Failed to update table status', 'error')
     }
   }
 
@@ -316,7 +319,7 @@ export default function DashboardPage() {
       setAllTables(tables)
     } catch (e) {
       console.error(e)
-      alert('Failed to load tables')
+      showToast('Failed to load tables', 'error')
     }
   }
 
@@ -332,11 +335,11 @@ export default function DashboardPage() {
   const handleMergeTables = async () => {
     const selected = Array.from(mergeSelectedIds)
     if (selected.length < 2) {
-      alert('Select at least 2 tables to merge.')
+      showToast('Select at least 2 tables to merge.', 'error')
       return
     }
     if (!mergePrimaryId || !selected.includes(mergePrimaryId)) {
-      alert('Choose which table is the primary (table to keep).')
+      showToast('Choose which table is the primary (table to keep).', 'error')
       return
     }
     setMergeLoading(true)
@@ -362,10 +365,10 @@ export default function DashboardPage() {
         const tablesData = await getTablesByFloor(selectedFloor.id, orgId!)
         setTables(tablesData)
       }
-      alert('Tables merged successfully. All orders are now on the primary table.')
+      showToast('Tables merged. All orders are now on the primary table.', 'success')
     } catch (e) {
       console.error(e)
-      alert('Failed to merge tables')
+      showToast('Failed to merge tables', 'error')
     } finally {
       setMergeLoading(false)
     }
@@ -388,20 +391,20 @@ export default function DashboardPage() {
       setAllTables(tablesList)
     } catch (e) {
       console.error(e)
-      alert('Failed to load data')
+      showToast('Failed to load data', 'error')
     }
   }
 
   const handleChangeTable = async () => {
     if (!changeOrderId || !changeNewTableId) {
-      alert('Select an order and a new table.')
+      showToast('Select an order and a new table.', 'error')
       return
     }
     const order = activeDineInOrders.find(o => o.id === changeOrderId)
     if (!order || !order.table_id) return
     const oldTableId = order.table_id
     if (oldTableId === changeNewTableId) {
-      alert('New table must be different from current table.')
+      showToast('New table must be different from current table.', 'error')
       return
     }
     setChangeLoading(true)
@@ -414,10 +417,10 @@ export default function DashboardPage() {
         const tablesData = await getTablesByFloor(selectedFloor.id, orgId)
         setTables(tablesData)
       }
-      alert('Order moved to new table successfully.')
+      showToast('Order moved to new table.', 'success')
     } catch (e) {
       console.error(e)
-      alert('Failed to change table')
+      showToast('Failed to change table', 'error')
     } finally {
       setChangeLoading(false)
     }
@@ -477,17 +480,28 @@ export default function DashboardPage() {
   }
 
   if (!authLoading && !hasOrg) {
+    // Stale-session dead-end: auto-retry once (session refresh often
+    // resolves it), otherwise offer a clean re-login.
+    if (typeof window !== 'undefined' && !sessionStorage.getItem('nexttable.orgRetry')) {
+      sessionStorage.setItem('nexttable.orgRetry', '1')
+      setTimeout(() => window.location.reload(), 600)
+    }
     return (
       <div className="flex h-screen bg-white overflow-hidden">
         <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
-          <p className="text-slate-600 mb-2">No organization selected.</p>
-          <p className="text-sm text-slate-500 mb-4">Try refreshing the page or log in again.</p>
-          <Link href="/settings" className="text-emerald-600 hover:underline font-medium">Go to Settings</Link>
+          <div className="w-14 h-14 rounded-3xl bg-gradient-to-br from-amber-500 to-orange-600 shadow-[0_10px_28px_rgba(245,158,11,0.4)] flex items-center justify-center text-2xl mb-4">🏪</div>
+          <p className="text-slate-800 font-black text-lg mb-1">Restaurant not loaded</p>
+          <p className="text-sm text-slate-500 mb-5">Retrying… if this stays, log in again.</p>
+          <div className="flex gap-3">
+            <button type="button" onClick={() => { sessionStorage.removeItem('nexttable.orgRetry'); window.location.reload() }} className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-bold shadow">Retry</button>
+            <Link href="/login" className="px-5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 font-bold">Log in again</Link>
+          </div>
         </div>
       </div>
     )
   }
+  if (hasOrg && typeof window !== 'undefined') sessionStorage.removeItem('nexttable.orgRetry')
 
   return (
     <div className="flex h-screen bg-white overflow-hidden">
@@ -597,7 +611,7 @@ export default function DashboardPage() {
                   <span>KOT Screen</span>
                 </Link>
                 {canPOS && (
-                <button type="button" onClick={() => alert('Merge Token coming soon!')} className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 sm:py-3.5 min-w-0 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
+                <button type="button" onClick={() => showToast('Merge Token coming soon!', 'info')} className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 sm:py-3.5 min-w-0 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
                   <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-teal-500 to-sky-600 shadow-[0_6px_16px_rgba(20,184,166,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg></span>
                   <span>Merge Token</span>
                 </button>
