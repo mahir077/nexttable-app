@@ -682,7 +682,7 @@ export default function DashboardPage() {
                       >
                         <div className={`relative px-4 pt-4 pb-3 text-white bg-gradient-to-br ${
                           effectiveStatus === 'available' ? 'from-emerald-500 to-teal-600' :
-                          effectiveStatus === 'occupied' ? 'from-rose-500 to-red-600' :
+                          effectiveStatus === 'occupied' ? 'from-rose-700 to-rose-600' :
                           effectiveStatus === 'reserved' ? 'from-amber-500 to-orange-500' :
                           effectiveStatus === 'billing' ? 'from-sky-500 to-blue-600' :
                           'from-slate-500 to-neutral-600'
@@ -713,7 +713,7 @@ export default function DashboardPage() {
                               </span>
                             )}
                             {foodStatus && (
-                              <span className={`px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wide text-white ${foodStatus === 'kot' ? 'bg-gradient-to-r from-amber-500 to-orange-500' : 'bg-gradient-to-r from-emerald-500 to-teal-500'}`}>
+                              <span className={`px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wide ${foodStatus === 'kot' ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200'}`}>
                                 {foodStatus === 'kot' ? '🍳 KOT' : '🍽 At Table'}
                               </span>
                             )}
