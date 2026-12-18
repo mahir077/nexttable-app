@@ -714,7 +714,7 @@ export default function DashboardPage() {
             </section>
 
             {/* Row 5: Top selling (if any) */}
-          {todayStats.popularItems.length > 0 && (
+          {canSeeSales && todayStats.popularItems.length > 0 && (
             <div className="mb-8">
               <h2 className="text-xs font-semibold text-slate-600 uppercase tracking-widest mb-3">Top selling today</h2>
               <div className="bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm">
