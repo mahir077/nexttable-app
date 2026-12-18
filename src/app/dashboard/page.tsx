@@ -542,19 +542,19 @@ export default function DashboardPage() {
             <section>
               <h2 className="text-xs font-semibold text-slate-600 uppercase tracking-widest mb-3 sm:mb-4">Today</h2>
               <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-                <div className="bg-gradient-to-br from-slate-950 via-slate-800 to-emerald-600 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.4)]">
+                <div className="bg-gradient-to-br from-emerald-800 via-emerald-600 to-teal-400 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)]">
                   <div className="text-xs text-white/85 font-black uppercase tracking-wide">Daily Sale</div>
                   <div className="text-lg sm:text-xl md:text-2xl font-black text-white font-brand mt-0.5">৳{todayStats.totalRevenue.toLocaleString()}</div>
                 </div>
-                <div className="bg-gradient-to-br from-slate-950 via-slate-800 to-orange-600 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.4)]">
+                <div className="bg-gradient-to-br from-orange-700 via-orange-500 to-amber-400 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)]">
                   <div className="text-xs text-white/85 font-black uppercase tracking-wide">Orders</div>
                   <div className="text-lg sm:text-xl md:text-2xl font-black text-white font-brand mt-0.5">{todayStats.totalOrders}</div>
                 </div>
-                <div className="bg-gradient-to-br from-slate-950 via-slate-800 to-blue-600 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.4)]">
+                <div className="bg-gradient-to-br from-blue-800 via-blue-600 to-sky-400 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)]">
                   <div className="text-xs text-white/85 font-black uppercase tracking-wide">Weekly</div>
                   <div className="text-lg sm:text-xl md:text-2xl font-black text-white font-brand mt-0.5">৳{weeklyRevenue.toLocaleString()}</div>
                 </div>
-                <div className="bg-gradient-to-br from-slate-950 via-slate-800 to-blue-600 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.4)]">
+                <div className="bg-gradient-to-br from-blue-800 via-blue-600 to-sky-400 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)]">
                   <div className="text-xs text-white/85 font-black uppercase tracking-wide">Avg Order</div>
                   <div className="text-lg sm:text-xl md:text-2xl font-black text-white font-brand mt-0.5">৳{todayStats.totalOrders > 0 ? (todayStats.totalRevenue / todayStats.totalOrders).toFixed(0) : '0'}</div>
                 </div>
