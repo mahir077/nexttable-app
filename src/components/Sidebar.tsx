@@ -239,17 +239,19 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </div>
 
         {/* Menu Items */}
-        <nav className="flex-1 py-2">
+        <nav className="flex-1 py-2 px-2 space-y-0.5">
           {menuItems.filter(item => !role || !item.roles || item.roles.includes(role)).map((item) => (
             <Link
               key={item.href}
               href={item.href}
               title={isCollapsed ? item.name : undefined}
-              className={`w-full flex items-center gap-2.5 px-4 py-2 transition-colors ${
-                item.active ? 'bg-neutral-950 text-white font-bold' : 'text-neutral-500 hover:text-neutral-950 hover:bg-neutral-100'
-              } ${isCollapsed ? 'justify-center px-3' : ''}`}
+              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl transition-all ${
+                item.active
+                  ? 'bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-bold shadow-[0_10px_24px_rgba(5,150,105,0.4)]'
+                  : 'text-neutral-500 hover:text-neutral-950 hover:bg-neutral-100'
+              } ${isCollapsed ? 'justify-center px-2' : ''}`}
             >
-              <span className={`flex-shrink-0 w-7 h-7 rounded-md bg-gradient-to-br ${item.color} text-white flex items-center justify-center shadow-sm [[&_svg]:w-4.5 [&_svg]:h-4.5_svg]:w-[18px] [[&_svg]:w-4.5 [&_svg]:h-4.5_svg]:h-[18px]`}>
+              <span className={`flex-shrink-0 w-8 h-8 rounded-xl text-white flex items-center justify-center [&_svg]:w-[18px] [&_svg]:h-[18px] ${item.active ? 'bg-white/25 backdrop-blur shadow-inner' : `bg-gradient-to-br ${item.color} shadow-[0_6px_14px_rgba(15,23,42,0.18)]`}`}>
                 {item.icon}
               </span>
               {!isCollapsed && (
