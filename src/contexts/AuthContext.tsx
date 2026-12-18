@@ -135,6 +135,20 @@ function getStoredAuth(): {
   return { userId, userEmail, organizationId, organizations, hasValidCache }
 }
 
+// Multi-branch: the org the user last switched to (localStorage)
+// wins over the profile org, as long as they still belong to it.
+function pickOrganization(
+  orgs: Organization[],
+  preferredId: string | null,
+  fallbackId: string
+): Organization {
+  return (
+    orgs.find((o) => o.id === preferredId) ??
+    orgs.find((o) => o.id === fallbackId) ??
+    orgs[0] ?? { id: fallbackId, name: '', display_name: '' }
+  )
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const supabase = useSupabase()
   const [user, setUser] = useState<User | null>(null)
@@ -163,12 +177,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setOrganization(currentOrg ?? null)
         setOrganizations(stored.organizations)
         setLoading(false)
-        // Admin check even with cache
+        // Refresh the org list even with cache: a branch created
+        // since the cache was written must become switchable, and
+        // the stored branch selection must be honored.
         supabase.auth.getSession().then(async ({ data: { session }, error }) => {
           if (!mounted || error?.message?.includes('Refresh') || error?.message?.includes('JWT')) return
           if (session?.access_token) {
             const verified = await verifySession(session.access_token)
-            if (verified.isAdmin && mounted) setIsSuperAdmin(true)
+            if (!mounted) return
+            if (verified.isAdmin) setIsSuperAdmin(true)
+            if (verified.isUser && verified.organizations.length > 0) {
+              const orgs = verified.organizations as Organization[]
+              const current = pickOrganization(orgs, stored.organizationId, verified.organizationId ?? orgs[0].id)
+              setOrganizations(orgs)
+              setOrganization(current)
+              localStorage.setItem(AUTH_KEYS.organizationId, current.id)
+              localStorage.setItem(AUTH_KEYS.organizations, JSON.stringify(orgs))
+              localStorage.setItem(AUTH_KEYS.restaurantInfo, JSON.stringify({ name: current.display_name || current.name }))
+            }
           }
         })
         return
@@ -200,11 +226,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
         const verifyUserData = verified
         if (verifyUserData?.isUser && verifyUserData?.organizationId && mounted) {
-          const orgId = verifyUserData.organizationId as string
-          const orgsFromApi = (verifyUserData.organizations ?? []) as { id: string; name: string; display_name: string }[]
-          const firstOrg = orgsFromApi[0] ?? { id: orgId, name: '', display_name: '' }
-          const orgsToSet = orgsFromApi.length > 0 ? orgsFromApi : [{ id: orgId, name: firstOrg.name, display_name: firstOrg.display_name || firstOrg.name }]
-          const orgToSet = { id: orgId, name: firstOrg.name, display_name: firstOrg.display_name || firstOrg.name }
+          const orgsFromApi = (verifyUserData.organizations ?? []) as Organization[]
+          const orgToSet = pickOrganization(orgsFromApi, localStorage.getItem(AUTH_KEYS.organizationId), verifyUserData.organizationId as string)
+          const orgId = orgToSet.id
+          const orgsToSet = orgsFromApi.length > 0 ? orgsFromApi : [orgToSet]
           setUser(session.user)
           setOrganizations(orgsToSet)
           setOrganization(orgToSet)
@@ -310,11 +335,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { data, error: null, needsOnboarding: true }
     }
 
-    const orgId = verifyData.organizationId as string
-    const orgsFromApi = (verifyData.organizations ?? []) as { id: string; name: string; display_name: string }[]
-    const firstOrg = orgsFromApi[0] ?? { id: orgId, name: '', display_name: '' }
-    const orgsToSet = orgsFromApi.length > 0 ? orgsFromApi : [{ id: orgId, name: firstOrg.name, display_name: firstOrg.display_name || firstOrg.name }]
-    const orgToSet = { id: orgId, name: firstOrg.name, display_name: firstOrg.display_name || firstOrg.name }
+    const orgsFromApi = (verifyData.organizations ?? []) as Organization[]
+    const orgToSet = pickOrganization(
+      orgsFromApi,
+      typeof window !== 'undefined' ? localStorage.getItem(AUTH_KEYS.organizationId) : null,
+      verifyData.organizationId as string
+    )
+    const orgId = orgToSet.id
+    const orgsToSet = orgsFromApi.length > 0 ? orgsFromApi : [orgToSet]
 
     setUser(data.user)
     setOrganizations(orgsToSet)
@@ -495,14 +523,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   const switchOrganization = (orgId: string) => {
+    // Persist + reload even when the org is not in the login-time
+    // list (e.g. a branch just created); restore re-verifies
+    // membership before honoring the stored selection.
     const newOrg = organizations.find(o => o.id === orgId)
-    if (newOrg) {
-      setOrganization(newOrg)
-      if (typeof window !== 'undefined') {
-        localStorage.setItem(AUTH_KEYS.organizationId, orgId)
-      }
-      window.location.reload()
+    if (newOrg) setOrganization(newOrg)
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(AUTH_KEYS.organizationId, orgId)
     }
+    window.location.reload()
   }
 
   // Load this user's staff role + profile row for the current org.
