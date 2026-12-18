@@ -17,6 +17,7 @@ interface Order {
   created_at: string
   table_id: string | null
   customer_name: string | null
+  customer_phone?: string | null
   token_number?: string | number | null
   table?: {
     table_number: string
@@ -53,6 +54,7 @@ export default function BillingPage() {
 
   // Print state
   const [isPrinting, setIsPrinting] = useState(false)
+  const [whatsAppPhone, setWhatsAppPhone] = useState('')
   const [showConfirmModal, setShowConfirmModal] = useState(false)
 
   // Cash drawer: true = auto-open on cash payment, false = stay closed
@@ -109,6 +111,7 @@ export default function BillingPage() {
           discount_type,
           notes,
           customer_name,
+          customer_phone,
           order_type,
           created_at,
           updated_at,
@@ -952,6 +955,37 @@ export default function BillingPage() {
                   >
                     ✅ Complete Payment
                   </button>
+
+                  <div className="flex gap-2">
+                    <input
+                      type="tel"
+                      value={whatsAppPhone}
+                      onChange={e => setWhatsAppPhone(e.target.value)}
+                      placeholder="Customer WhatsApp (01…)"
+                      className="flex-1 min-w-0 px-3 py-3 rounded-lg border-2 border-slate-200 text-slate-900 font-semibold"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const raw = (whatsAppPhone || selectedOrder.customer_phone || '').replace(/\D/g, '')
+                        if (!raw) { showToast('Customer-এর WhatsApp number দাও', 'error'); return }
+                        const phone = raw.startsWith('880') ? raw : raw.startsWith('0') ? `88${raw}` : `880${raw}`
+                        const lines = (selectedOrder.order_items ?? []).map(i => `${i.item_name} ×${i.quantity} — ৳${(i.unit_price * i.quantity).toFixed(0)}`)
+                        const text = [
+                          `🧾 *${organization?.display_name || organization?.name || 'Restaurant'}*`,
+                          `Bill: ${selectedOrder.order_number || `#${selectedOrder.id.slice(0, 8)}`}`,
+                          ...lines,
+                          discountAmount > 0 ? `Discount: -৳${discountAmount.toFixed(0)}` : '',
+                          `*Total: ৳${finalTotal.toFixed(0)}*`,
+                          'ধন্যবাদ! আবার আসবেন 🙏',
+                        ].filter(Boolean).join('\n')
+                        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank')
+                      }}
+                      className="px-4 py-3 rounded-lg font-bold bg-[#25D366] text-white hover:brightness-95 whitespace-nowrap"
+                    >
+                      💬 WhatsApp Receipt
+                    </button>
+                  </div>
 
                   <button
                     type="button"
