@@ -49,7 +49,7 @@ BEGIN
 
   IF auth.uid() IS NOT NULL
      AND NOT is_super_admin()
-     AND get_my_org_id() IS DISTINCT FROM p_organization_id THEN
+     AND NOT (p_organization_id = ANY (public.my_org_ids())) THEN
     RAISE EXCEPTION 'order does not belong to your organization' USING ERRCODE = '42501';
   END IF;
 
@@ -57,7 +57,7 @@ BEGIN
   -- the app's own role model (Sidebar). Kitchen and waiter
   -- accounts cannot settle bills, even by calling directly.
   IF auth.uid() IS NOT NULL AND NOT is_super_admin() THEN
-    IF COALESCE(get_my_role(), '') NOT IN ('owner', 'manager', 'cashier', 'staff') THEN
+    IF COALESCE(public.my_role_for(p_organization_id), '') NOT IN ('owner', 'manager', 'cashier', 'staff') THEN
       RAISE EXCEPTION 'your role cannot take payments' USING ERRCODE = 'NT006';
     END IF;
   END IF;
