@@ -39,6 +39,7 @@ function POSContent() {
   const [cart, setCart] = useState<CartItem[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [menuItems, setMenuItems] = useState<MenuItem[]>([])
+  const [stockQty, setStockQty] = useState<Record<string, number>>({})
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null)
   const [floors, setFloors] = useState<Floor[]>([])
   const [tables, setTables] = useState<Table[]>([])
@@ -878,6 +879,11 @@ function POSContent() {
                       )}
                     </div>
                     <div className="font-bold text-slate-900 text-sm truncate">{item.name}</div>
+                    {item.id in stockQty && (
+                      stockQty[item.id] <= 0
+                        ? <div className="text-xs font-black text-rose-600">⛔ OUT OF STOCK</div>
+                        : <div className="text-xs font-semibold text-slate-500">Stock: {stockQty[item.id]}</div>
+                    )}
                     {item.name_bangla && <div className="text-xs text-slate-500 truncate">{item.name_bangla}</div>}
                     <div className="text-emerald-600 font-bold mt-0.5">৳{item.price}</div>
                   </button>

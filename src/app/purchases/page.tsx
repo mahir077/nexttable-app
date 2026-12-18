@@ -272,6 +272,28 @@ if (purchaseError) throw purchaseError
 
       if (movementsError) throw movementsError
 
+      // Stock quantity + value IN (summary is the POS/stock source)
+      for (const item of purchaseItems) {
+        const { data: existing } = await supabase.from('stock_summary')
+          .select('current_quantity, current_value, total_in_value')
+          .eq('organization_id', orgId).eq('menu_item_id', item.menu_item_id).maybeSingle()
+        const payload = {
+          organization_id: orgId,
+          menu_item_id: item.menu_item_id,
+          current_quantity: Number(existing?.current_quantity ?? 0) + Number(item.quantity || 0),
+          current_value: Number(existing?.current_value ?? 0) + Number(item.total_cost || 0),
+          total_in_value: Number(existing?.total_in_value ?? 0) + Number(item.total_cost || 0),
+          last_updated: new Date().toISOString(),
+        }
+        let { error: sumErr } = await supabase.from('stock_summary')
+          .upsert(payload, { onConflict: 'organization_id,menu_item_id' })
+        if (sumErr?.message?.includes('ON CONFLICT')) {
+          ;({ error: sumErr } = await supabase.from('stock_summary')
+            .upsert(payload, { onConflict: 'menu_item_id,organization_id' }))
+        }
+        if (sumErr) console.error('stock summary update failed', sumErr)
+      }
+
       showToast('✅ Purchase created successfully!', 'success')
 
       // Reset form
