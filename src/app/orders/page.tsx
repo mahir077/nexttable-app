@@ -264,22 +264,22 @@ export default function OrdersPage() {
 
       {/* Stats - compact */}
       <div className="grid grid-cols-3 gap-3 mb-4">
-        <div className="bg-emerald-50 rounded-lg p-3 border border-emerald-200 min-w-0">
-          <div className="text-xs text-emerald-600 font-semibold">Total Orders</div>
-          <div className="text-lg sm:text-2xl font-bold text-emerald-700 break-words">{totalOrders}</div>
+        <div className="bg-gradient-to-br from-emerald-600 to-teal-500 text-white rounded-2xl p-4 shadow-[0_8px_24px_rgba(5,150,105,0.35)] min-w-0">
+          <div className="text-xs text-white/85 font-black uppercase tracking-wide">Total Orders</div>
+          <div className="text-xl sm:text-2xl font-black font-brand mt-0.5 whitespace-nowrap">{totalOrders}</div>
         </div>
-        <div className="bg-blue-50 rounded-lg p-3 border border-blue-200 min-w-0">
-          <div className="text-xs text-blue-600 font-semibold">Total Revenue</div>
-          <div className="text-lg sm:text-2xl font-bold text-blue-700 break-words">৳{totalRevenue.toFixed(2)}</div>
+        <div className="bg-gradient-to-br from-sky-500 to-blue-600 text-white rounded-2xl p-4 shadow-[0_8px_24px_rgba(14,165,233,0.35)] min-w-0">
+          <div className="text-xs text-white/85 font-black uppercase tracking-wide">Total Revenue</div>
+          <div className="text-xl sm:text-2xl font-black font-brand mt-0.5 whitespace-nowrap">৳{totalRevenue.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
         </div>
-        <div className="bg-purple-50 rounded-lg p-3 border border-purple-200 min-w-0">
-          <div className="text-xs text-purple-600 font-semibold">Avg Order</div>
-          <div className="text-lg sm:text-2xl font-bold text-purple-700 break-words">৳{avgOrder.toFixed(2)}</div>
+        <div className="bg-gradient-to-br from-violet-500 to-purple-600 text-white rounded-2xl p-4 shadow-[0_8px_24px_rgba(139,92,246,0.35)] min-w-0">
+          <div className="text-xs text-white/85 font-black uppercase tracking-wide">Avg Order</div>
+          <div className="text-xl sm:text-2xl font-black font-brand mt-0.5 whitespace-nowrap">৳{avgOrder.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
         </div>
       </div>
 
       {/* Table - cleaner */}
-      <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm min-w-[640px]">
             <thead className="bg-slate-50 border-b border-slate-200">
@@ -340,21 +340,21 @@ export default function OrdersPage() {
                         <button
                           type="button"
                           onClick={() => fetchOrderDetails(order.id)}
-                          className="px-2 py-1 rounded bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold"
+                          className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-500 text-blue-700 hover:text-white text-xs font-bold transition-colors"
                         >
                           View
                         </button>
                         <button
                           type="button"
                           onClick={() => handleEdit(order.id)}
-                          className="px-2 py-1 rounded bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold"
+                          className="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white text-xs font-bold transition-colors"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDelete(order.id, order.order_number)}
-                          className="px-2 py-1 rounded bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold"
+                          className="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-500 text-rose-700 hover:text-white text-xs font-bold transition-colors"
                         >
                           Delete
                         </button>

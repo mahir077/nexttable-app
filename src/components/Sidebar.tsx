@@ -48,6 +48,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/dashboard',
+      color: 'from-emerald-500 to-teal-500',
       roles: ['owner', 'manager', 'cashier', 'waiter', 'kitchen', 'staff'],
       active: pathname === '/dashboard'
     },
@@ -59,6 +60,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/pos',
+      color: 'from-amber-500 to-orange-500',
       roles: ['owner', 'manager', 'cashier', 'waiter', 'staff'],
       active: pathname === '/pos'
     },
@@ -70,6 +72,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/kitchen',
+      color: 'from-rose-500 to-red-500',
       roles: ['owner', 'manager', 'cashier', 'waiter', 'kitchen', 'staff'],
       active: pathname === '/kitchen'
     },
@@ -81,6 +84,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/billing',
+      color: 'from-green-600 to-emerald-500',
       roles: ['owner', 'manager', 'cashier', 'staff'],
       active: pathname === '/billing'
     },
@@ -92,6 +96,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/orders',
+      color: 'from-blue-500 to-indigo-600',
       roles: ['owner', 'manager', 'cashier', 'waiter', 'kitchen', 'staff'],
       active: pathname === '/orders'
     },
@@ -104,6 +109,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/menu',
+      color: 'from-fuchsia-500 to-pink-600',
       roles: ['owner', 'manager'],
       active: pathname === '/menu' || pathname.startsWith('/menu/')
     },
@@ -115,6 +121,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/stock',
+      color: 'from-amber-600 to-yellow-500',
       roles: ['owner', 'manager'],
       active: pathname === '/stock'
     },
@@ -126,6 +133,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/suppliers',
+      color: 'from-cyan-500 to-sky-600',
       roles: ['owner', 'manager'],
       active: pathname === '/suppliers'
     },
@@ -137,6 +145,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/purchases',
+      color: 'from-violet-500 to-purple-600',
       roles: ['owner', 'manager'],
       active: pathname === '/purchases'
     },
@@ -148,6 +157,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/reports',
+      color: 'from-sky-500 to-blue-600',
       roles: ['owner', 'manager'],
       active: pathname === '/reports'
     },
@@ -160,6 +170,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/settings',
+      color: 'from-slate-500 to-neutral-700',
       roles: ['owner', 'manager'],
       active: pathname === '/settings' || pathname.startsWith('/settings/')
     }
@@ -238,7 +249,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
                 item.active ? 'bg-neutral-950 text-white font-bold' : 'text-neutral-500 hover:text-neutral-950 hover:bg-neutral-100'
               } ${isCollapsed ? 'justify-center px-3' : ''}`}
             >
-              <span className="flex-shrink-0 [&_svg]:text-current">
+              <span className={`flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br ${item.color} text-white flex items-center justify-center shadow-sm [[&_svg]:w-4.5 [&_svg]:h-4.5_svg]:w-[18px] [[&_svg]:w-4.5 [&_svg]:h-4.5_svg]:h-[18px]`}>
                 {item.icon}
               </span>
               {!isCollapsed && (
