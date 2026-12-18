@@ -131,7 +131,7 @@ export default function ReservationsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f2fbf7] p-3 sm:p-4 lg:p-6">
+    <div className="min-h-screen bg-neutral-50 p-3 sm:p-4 lg:p-6">
       {/* Header - mobile friendly */}
       <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3 sm:gap-4 min-w-0">

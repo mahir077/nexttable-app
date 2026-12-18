@@ -18,6 +18,7 @@ interface Order {
   payment_method: string | null
   created_at: string
   paid_at: string | null
+  status?: string
   table_id: string | null
 }
 
@@ -181,10 +182,11 @@ export default function OrdersPage() {
   // Calculate totals
   const totalRevenue = filteredOrders.reduce((sum, order) => sum + (order.final_total ?? order.total ?? 0), 0)
   const totalOrders = filteredOrders.length
-  const avgOrder = totalOrders > 0 ? totalRevenue / totalOrders : 0
+  const paidOrders = filteredOrders.filter(o => o.status === 'paid').length
+  const avgOrder = paidOrders > 0 ? totalRevenue / paidOrders : 0
 
   return (
-    <div className="min-h-screen bg-[#f2fbf7] p-6">
+    <div className="min-h-screen bg-neutral-50 p-6">
       {/* Header */}
       <div className="mb-6 flex items-center gap-4">
         <BackButton />
@@ -262,17 +264,17 @@ export default function OrdersPage() {
 
       {/* Stats - compact */}
       <div className="grid grid-cols-3 gap-3 mb-4">
-        <div className="bg-emerald-50 rounded-lg p-3 border border-emerald-200">
+        <div className="bg-emerald-50 rounded-lg p-3 border border-emerald-200 min-w-0">
           <div className="text-xs text-emerald-600 font-semibold">Total Orders</div>
-          <div className="text-2xl font-bold text-emerald-700">{totalOrders}</div>
+          <div className="text-lg sm:text-2xl font-bold text-emerald-700 break-words">{totalOrders}</div>
         </div>
-        <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
+        <div className="bg-blue-50 rounded-lg p-3 border border-blue-200 min-w-0">
           <div className="text-xs text-blue-600 font-semibold">Total Revenue</div>
-          <div className="text-2xl font-bold text-blue-700">৳{totalRevenue.toFixed(2)}</div>
+          <div className="text-lg sm:text-2xl font-bold text-blue-700 break-words">৳{totalRevenue.toFixed(2)}</div>
         </div>
-        <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
+        <div className="bg-purple-50 rounded-lg p-3 border border-purple-200 min-w-0">
           <div className="text-xs text-purple-600 font-semibold">Avg Order</div>
-          <div className="text-2xl font-bold text-purple-700">৳{avgOrder.toFixed(2)}</div>
+          <div className="text-lg sm:text-2xl font-bold text-purple-700 break-words">৳{avgOrder.toFixed(2)}</div>
         </div>
       </div>
 

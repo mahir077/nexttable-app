@@ -241,7 +241,7 @@ export default function StockPage() {
   const totalOutValue = stockData.reduce((sum: number, item: StockSummary) => sum + (item.total_out_value || 0), 0)
 
   return (
-    <div className="min-h-screen bg-[#f2fbf7] p-3 lg:p-6">
+    <div className="min-h-screen bg-neutral-50 p-3 lg:p-6">
       <div className="mb-4 lg:mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3 lg:gap-4">
           <BackButton />
@@ -332,7 +332,7 @@ export default function StockPage() {
         <div className="bg-white rounded-xl border overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] text-sm">
-              <thead className="bg-slate-50 border-b">
+              <thead className="bg-neutral-100 border-b text-neutral-700">
                 <tr>
                   <th className="px-4 py-3 text-left text-xs font-bold">Item Name</th>
                   <th className="px-4 py-3 text-left text-xs font-bold">Category</th>

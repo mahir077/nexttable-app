@@ -531,7 +531,7 @@ function POSContent() {
   const cartTotal = cart.reduce((sum, i) => sum + i.price * i.quantity, 0)
 
   return (
-    <div className="flex flex-col lg:flex-row h-screen bg-[#f2fbf7]">
+    <div className="flex flex-col lg:flex-row h-screen bg-neutral-50">
       {/* Categories - desktop sidebar */}
       <div className="hidden lg:block lg:w-48 flex-shrink-0 bg-white border-r border-slate-200 overflow-y-auto">
         <div className="p-2 sticky top-0 bg-white border-b border-slate-100">
@@ -817,7 +817,7 @@ function POSContent() {
           <button
             type="button"
             onClick={() => setCartOpen(!cartOpen)}
-            className="w-full p-4 bg-emerald-500 text-white font-bold flex justify-between items-center min-h-[44px]"
+            className="w-full p-4 bg-neutral-950 text-white font-bold flex justify-between items-center min-h-[44px]"
           >
             <span>Cart ({cart.length})</span>
             <span>৳{cartTotal.toFixed(2)}</span>

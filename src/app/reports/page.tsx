@@ -202,7 +202,7 @@ export default function ReportsPage() {
   const totalPurchases = purchases.reduce((s, p) => s + (p.total_amount || 0), 0)
 
   return (
-    <div className="min-h-screen bg-[#f2fbf7] p-3 lg:p-6">
+    <div className="min-h-screen bg-neutral-50 p-3 lg:p-6">
       <div className="mb-4 lg:mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div className="flex items-center gap-3 lg:gap-4">
           <BackButton />

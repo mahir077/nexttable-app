@@ -3,7 +3,7 @@
 
 /* NextTable POS - Design System (Bento-Box Premium) */
 :root {
-  --background: #f2fbf7;   /* Warm ivory - premium classic canvas */
+  --background: #fafafa;
   --foreground: #0f172a;   /* Slate-900 - Main text */
   --card: #ffffff;
   --border: #e2e8f0;       /* Slate-200 */
@@ -16,12 +16,8 @@
   --font-mono: ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+/* App is light-only: never flip to dark surfaces/text with OS dark mode */
+:root { color-scheme: light; }
 
 body {
   background: var(--background);

@@ -575,7 +575,7 @@ export default function BillingPage() {
   const pendingAmount = orders.reduce((sum, o) => sum + (o.total || 0), 0)
 
   return (
-    <div className="min-h-screen bg-[#f2fbf7] p-3 lg:p-6">
+    <div className="min-h-screen bg-neutral-50 p-3 lg:p-6">
       {/* Header */}
       <div className="mb-4 lg:mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3 lg:gap-4">
