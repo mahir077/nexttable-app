@@ -30,6 +30,7 @@ interface Order {
   created_at: string
   table_id?: string | null
   order_type?: string
+  customer_name?: string | null
   channel?: string | null
   rejection_reason?: string | null
   rejected_at?: string | null
@@ -866,6 +867,7 @@ export default function KitchenPage() {
               ))}
             </div>
           )}
+          {order.customer_name && <div className="text-sm font-bold text-slate-600">👤 {order.customer_name}{order.order_type ? ` · ${order.order_type}` : ''}</div>}
           <div className="text-lg font-bold text-slate-900 tracking-tight">৳{order.total.toFixed(2)}</div>
         </div>
         <div className="flex flex-col gap-2 mt-3 pt-3 border-t border-slate-100">
@@ -893,7 +895,7 @@ export default function KitchenPage() {
               ✅ Completed
             </div>
           )}
-          {order.status === 'pending' && (
+          {(order.status === 'pending' || order.status === 'ready') && (
             <div className="flex gap-2">
               <button
                 type="button"
@@ -903,7 +905,7 @@ export default function KitchenPage() {
               >
                 ✏️ Edit
               </button>
-              {order.status === 'pending' && (
+              {(order.status === 'pending' || order.status === 'ready') && (
                 <button
                   type="button"
                   onClick={e => { e.stopPropagation(); openDeleteModal(order) }}

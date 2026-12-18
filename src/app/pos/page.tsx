@@ -819,7 +819,7 @@ function POSContent() {
             onClick={() => setCartOpen(!cartOpen)}
             className="w-full p-4 bg-neutral-950 text-white font-bold flex justify-between items-center min-h-[44px]"
           >
-            <span>Cart ({cart.length})</span>
+            <span>Cart ({cart.reduce((n, i) => n + i.quantity, 0)})</span>
             <span>৳{cartTotal.toFixed(2)}</span>
           </button>
           {cartOpen && (
@@ -888,7 +888,7 @@ function POSContent() {
 
         {/* Desktop: always visible */}
         <div className="hidden lg:flex flex-col flex-1 min-h-0">
-          <div className="p-3 border-b border-slate-100 font-bold text-slate-800">Cart ({cart.length})</div>
+          <div className="p-3 border-b border-slate-100 font-bold text-slate-800">Cart ({cart.reduce((n, i) => n + i.quantity, 0)})</div>
           <div className="flex-1 overflow-y-auto p-3 space-y-2">
             {cart.length === 0 ? (
               <p className="text-slate-400 text-sm">Cart is empty</p>

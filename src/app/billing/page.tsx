@@ -16,6 +16,7 @@ interface Order {
   created_at: string
   table_id: string | null
   customer_name: string | null
+  token_number?: string | number | null
   table?: {
     table_number: string
     floor: {
@@ -106,6 +107,8 @@ export default function BillingPage() {
           payment_method,
           discount_type,
           notes,
+          customer_name,
+          order_type,
           created_at,
           updated_at,
           table:tables (
@@ -679,8 +682,14 @@ export default function BillingPage() {
                     <div className="space-y-1 text-sm mb-3">
                       <div className="flex justify-between">
                         <span className="text-slate-600">Order:</span>
-                        <span className="font-bold">{order.order_number}</span>
+                        <span className="font-bold">{order.order_number || (order.token_number ? `#${order.token_number}` : `#${String(order.id).slice(0, 8)}`)}</span>
                       </div>
+                      {order.customer_name && (
+                        <div className="flex justify-between">
+                          <span className="text-slate-600">Customer:</span>
+                          <span className="font-semibold">{order.customer_name}</span>
+                        </div>
+                      )}
                       <div className="flex justify-between">
                         <span className="text-slate-600">Items:</span>
                         <span className="font-semibold">{order.order_items?.length || 0}</span>

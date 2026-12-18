@@ -118,6 +118,7 @@ export default function SettingsPage() {
 
   // Invoice customization
   const [invoiceSettings, setInvoiceSettings] = useState<InvoiceSettings>(defaultInvoiceSettings)
+  const [showInvoicePreview, setShowInvoicePreview] = useState(false)
 
   const { toast, showToast, hideToast } = useToast()
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null)
@@ -813,6 +814,7 @@ export default function SettingsPage() {
                 placeholder="e.g. http://localhost:9100/open"
                 className="w-full px-4 py-3 text-base rounded-lg border-2 border-slate-200 focus:border-emerald-500 focus:outline-none text-slate-900 placeholder:text-slate-400"
               />
+              <button type="button" onClick={() => { saveCashDrawerUrl(cashDrawerUrl); showToast('Printer settings saved', 'success') }} className="mt-3 px-5 py-2.5 bg-emerald-500 text-white rounded-lg font-bold hover:bg-emerald-600">💾 Save Printer Settings</button>
               <p className="text-xs text-slate-500 mt-1">বিল প্রিন্ট করার সময় &quot;Print (open drawer)&quot; দিলে এই URL এ request যাবে। লোকাল সার্ভিস চালু থাকলে ক্যাশ ড্রয়ার খুলবে।</p>
             </div>
           </div>
@@ -913,14 +915,28 @@ export default function SettingsPage() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  showToast('Preview when printing from Billing page', 'info')
-                }}
+                onClick={() => setShowInvoicePreview(v => !v)}
                 className="flex-1 py-3 bg-blue-500 text-white rounded-lg font-bold hover:bg-blue-600"
               >
                 👁️ Preview Invoice
               </button>
             </div>
+            {showInvoicePreview && (
+              <div className="mt-4 mx-auto max-w-[280px] bg-white border-2 border-dashed border-slate-300 rounded-lg p-4 font-mono text-xs text-slate-800 shadow">
+                {invoiceSettings.show_business_info && (<div className="text-center"><div className="font-black text-base">{restaurantInfo.name || 'Restaurant'}</div>{restaurantInfo.address && <div>{restaurantInfo.address}</div>}{restaurantInfo.phone && <div>{restaurantInfo.phone}</div>}</div>)}
+                <div className="border-t border-dashed my-2" />
+                {invoiceSettings.show_table_number && <div>Table: 1</div>}
+                {invoiceSettings.show_order_type && <div>Type: Dine-in</div>}
+                {invoiceSettings.show_customer_name && <div>Customer: Guest</div>}
+                {invoiceSettings.show_date_time && <div>{new Date().toLocaleString()}</div>}
+                <div className="border-t border-dashed my-2" />
+                <div className="flex justify-between"><span>Set Menu 1 ×1</span>{invoiceSettings.show_item_prices && <span>৳300</span>}</div>
+                <div className="border-t border-dashed my-2" />
+                <div className="flex justify-between font-black"><span>TOTAL</span><span>৳300</span></div>
+                {invoiceSettings.custom_footer && <div className="text-center mt-2">{invoiceSettings.custom_footer}</div>}
+                {invoiceSettings.show_thank_you && <div className="text-center mt-1">Thank you!</div>}
+              </div>
+            )}
           </div>
         </div>
       )}

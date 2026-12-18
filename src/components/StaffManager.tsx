@@ -213,6 +213,8 @@ export default function StaffManager() {
               </div>
               <select
                 value={row.role}
+                disabled={row.role === 'owner'}
+                title={row.role === 'owner' ? 'Owner role cannot be changed here' : undefined}
                 onChange={(e) => handleUpdate(row, { role: e.target.value })}
                 className="px-3 py-2 rounded-lg border-2 border-slate-200 font-semibold capitalize"
               >
@@ -220,6 +222,8 @@ export default function StaffManager() {
               </select>
               <button
                 type="button"
+                disabled={row.role === 'owner'}
+                title={row.role === 'owner' ? 'Owner cannot be deactivated' : undefined}
                 onClick={() => handleUpdate(row, { is_active: !row.is_active })}
                 className={`px-4 py-2 rounded-lg font-bold text-white ${row.is_active ? 'bg-emerald-500' : 'bg-slate-400'}`}
               >

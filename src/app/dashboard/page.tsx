@@ -21,6 +21,7 @@ import {
   fetchActiveDineInOrders,
 } from '@/app/lib/db/orders'
 import { updateTableStatus, setTablesAvailable } from '@/app/lib/db/tables'
+import { supabase } from '@/lib/supabase-client'
 
 interface TodayStats {
   totalRevenue: number
@@ -72,6 +73,12 @@ export default function DashboardPage() {
   const [mergeSelectedIds, setMergeSelectedIds] = useState<Set<string>>(new Set())
   const [mergePrimaryId, setMergePrimaryId] = useState<string>('')
   const [mergeLoading, setMergeLoading] = useState(false)
+  // Merge Token (combine active bills into one)
+  const [showMergeTokenModal, setShowMergeTokenModal] = useState(false)
+  const [tokenOrders, setTokenOrders] = useState<Array<{ id: string; order_number?: string | null; token_number?: string | number | null; total: number; status: string; customer_name?: string | null }>>([])
+  const [tokenSelectedIds, setTokenSelectedIds] = useState<Set<string>>(new Set())
+  const [tokenPrimaryId, setTokenPrimaryId] = useState('')
+  const [tokenLoading, setTokenLoading] = useState(false)
 
   // Change Table modal
   const [showChangeModal, setShowChangeModal] = useState(false)
@@ -306,6 +313,50 @@ export default function DashboardPage() {
       console.error('Error updating table status:', error)
       showToast('Failed to update table status', 'error')
     }
+  }
+
+  const openMergeTokenModal = async () => {
+    if (!orgId) return
+    setShowMergeTokenModal(true)
+    setTokenSelectedIds(new Set())
+    setTokenPrimaryId('')
+    const { data, error } = await supabase.from('orders')
+      .select('id, order_number, token_number, total, status, customer_name')
+      .eq('organization_id', orgId)
+      .in('status', ['pending', 'preparing', 'ready', 'served'])
+      .order('created_at', { ascending: false })
+    if (error) { showToast('Failed to load active bills', 'error'); return }
+    setTokenOrders(data ?? [])
+  }
+
+  const handleMergeTokens = async () => {
+    const selected = Array.from(tokenSelectedIds)
+    if (selected.length < 2 || !tokenPrimaryId) { showToast('Select 2+ bills and the main bill to keep.', 'error'); return }
+    setTokenLoading(true)
+    try {
+      const others = selected.filter(id => id !== tokenPrimaryId)
+      // Move items into the primary bill, then remove the emptied bills.
+      const { error: moveErr } = await supabase.from('order_items')
+        .update({ order_id: tokenPrimaryId })
+        .eq('organization_id', orgId!)
+        .in('order_id', others)
+      if (moveErr) throw moveErr
+      const { data: items } = await supabase.from('order_items')
+        .select('quantity, unit_price').eq('organization_id', orgId!).eq('order_id', tokenPrimaryId)
+      const newTotal = (items ?? []).reduce((sum, i) => sum + (i.quantity || 0) * (i.unit_price || 0), 0)
+      const { error: totErr } = await supabase.from('orders')
+        .update({ subtotal: newTotal, total: newTotal, updated_at: new Date().toISOString() })
+        .eq('id', tokenPrimaryId).eq('organization_id', orgId!)
+      if (totErr) throw totErr
+      const { error: delErr } = await supabase.from('orders')
+        .delete().eq('organization_id', orgId!).in('id', others)
+      if (delErr) throw delErr
+      setShowMergeTokenModal(false)
+      showToast('Bills merged into one token.', 'success')
+    } catch (e) {
+      console.error(e)
+      showToast('Failed to merge bills', 'error')
+    } finally { setTokenLoading(false) }
   }
 
   // Open Merge Table modal: load all tables
@@ -611,7 +662,7 @@ export default function DashboardPage() {
                   <span>KOT Screen</span>
                 </Link>
                 {canPOS && (
-                <button type="button" onClick={() => showToast('Merge Token coming soon!', 'info')} className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 sm:py-3.5 min-w-0 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
+                <button type="button" onClick={openMergeTokenModal} className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 sm:py-3.5 min-w-0 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
                   <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-teal-500 to-sky-600 shadow-[0_6px_16px_rgba(20,184,166,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg></span>
                   <span>Merge Token</span>
                 </button>
@@ -782,6 +833,44 @@ export default function DashboardPage() {
           onStatusChange={handleStatusChange}
         />
 
+        {showMergeTokenModal && (
+          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowMergeTokenModal(false)}>
+            <div className="bg-white rounded-2xl shadow-xl max-w-md w-full max-h-[90vh] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
+              <div className="p-4 border-b border-slate-200 flex items-center justify-between">
+                <h2 className="text-lg font-bold text-slate-900">🧾 Merge Token</h2>
+                <button type="button" onClick={() => setShowMergeTokenModal(false)} className="p-2 rounded-lg hover:bg-slate-100 text-slate-600">✕</button>
+              </div>
+              <div className="p-4 overflow-y-auto space-y-4">
+                <p className="text-sm text-slate-600">Select 2+ active bills to combine into one. Items move to the main bill.</p>
+                {tokenOrders.length === 0 ? <p className="text-sm text-slate-500">No active bills.</p> : (
+                  <div className="space-y-2 max-h-56 overflow-y-auto">
+                    {tokenOrders.map(o => (
+                      <label key={o.id} className="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" checked={tokenSelectedIds.has(o.id)} onChange={() => setTokenSelectedIds(prev => { const n = new Set(prev); if (n.has(o.id)) n.delete(o.id); else n.add(o.id); return n })} className="rounded border-slate-300 text-emerald-500 focus:ring-emerald-500" />
+                        <span className="font-medium text-slate-800">{o.order_number || (o.token_number ? `#${o.token_number}` : `#${o.id.slice(0, 8)}`)}{o.customer_name ? ` · ${o.customer_name}` : ''}</span>
+                        <span className="text-xs text-slate-500">({o.status} · ৳{o.total})</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+                {tokenSelectedIds.size >= 2 && (
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Main bill (keep this one)</label>
+                    <select value={tokenPrimaryId} onChange={e => setTokenPrimaryId(e.target.value)} className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none text-slate-900">
+                      <option value="">Select main bill</option>
+                      {Array.from(tokenSelectedIds).map(id => { const o = tokenOrders.find(x => x.id === id); return o ? <option key={o.id} value={o.id}>{o.order_number || `#${o.id.slice(0, 8)}`} · ৳{o.total}</option> : null })}
+                    </select>
+                  </div>
+                )}
+              </div>
+              <div className="p-4 border-t border-slate-200 flex gap-3">
+                <button type="button" onClick={() => setShowMergeTokenModal(false)} className="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200">Cancel</button>
+                <button type="button" onClick={handleMergeTokens} disabled={tokenLoading || tokenSelectedIds.size < 2 || !tokenPrimaryId} className="flex-1 py-3 rounded-xl bg-emerald-500 text-white font-bold hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed">{tokenLoading ? 'Merging...' : 'Merge Bills'}</button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Merge Table Modal */}
         {showMergeModal && (
           <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowMergeModal(false)}>
@@ -805,7 +894,7 @@ export default function DashboardPage() {
                           onChange={() => toggleMergeTable(t.id)}
                           className="rounded border-slate-300 text-emerald-500 focus:ring-emerald-500"
                         />
-                        <span className="font-medium text-slate-800">Table {t.table_number}</span>
+                        <span className="font-medium text-slate-800">Table {t.table_number}{t.floor?.name ? ` · ${t.floor.name}` : ''}</span>
                         <span className="text-xs text-slate-500">({t.seats} seats · {t.status})</span>
                       </label>
                     ))}
@@ -822,7 +911,7 @@ export default function DashboardPage() {
                       <option value="">Select primary table</option>
                       {Array.from(mergeSelectedIds).map(id => {
                         const t = allTables.find(x => x.id === id)
-                        return t ? <option key={t.id} value={t.id}>Table {t.table_number}</option> : null
+                        return t ? <option key={t.id} value={t.id}>Table {t.table_number}{t.floor?.name ? ` · ${t.floor.name}` : ''}</option> : null
                       })}
                     </select>
                   </div>

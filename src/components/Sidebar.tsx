@@ -162,6 +162,18 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
       active: pathname === '/reports'
     },
     {
+      name: 'Reservations',
+      icon: (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+      ),
+      href: '/reservations',
+      color: 'from-sky-500 to-blue-600',
+      roles: ['owner', 'manager', 'cashier', 'waiter', 'staff'],
+      active: pathname === '/reservations'
+    },
+    {
       name: 'Settings',
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -310,6 +322,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
                 type="button"
                 onClick={async () => {
                   await signOut()
+                  window.location.href = '/login'
                 }}
                 className={`w-full flex items-center justify-center gap-3 px-4 py-3 rounded-lg border border-neutral-200 text-neutral-700 hover:bg-neutral-950 hover:text-white transition-colors font-semibold ${isCollapsed ? 'px-3' : ''}`}
                 title="Sign out"
