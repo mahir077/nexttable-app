@@ -531,7 +531,7 @@ function POSContent() {
   const cartTotal = cart.reduce((sum, i) => sum + i.price * i.quantity, 0)
 
   return (
-    <div className="flex flex-col lg:flex-row h-screen bg-[#faf7f1]">
+    <div className="flex flex-col lg:flex-row h-screen bg-[#f2fbf7]">
       {/* Categories - desktop sidebar */}
       <div className="hidden lg:block lg:w-48 flex-shrink-0 bg-white border-r border-slate-200 overflow-y-auto">
         <div className="p-2 sticky top-0 bg-white border-b border-slate-100">

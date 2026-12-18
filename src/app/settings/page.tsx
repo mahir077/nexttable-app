@@ -601,7 +601,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#faf7f1] p-4 lg:p-6">
+    <div className="min-h-screen bg-[#f2fbf7] p-4 lg:p-6">
       {/* Header */}
       <div className="mb-6 flex items-center gap-4">
         <BackButton />

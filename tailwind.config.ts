@@ -19,14 +19,15 @@ const config: Config = {
           600: '#059669', // Hover, emphasis
         },
         gold: {
-          DEFAULT: '#c9a227',
-          light: '#e6c65c',
-          dark: '#9a7b1c',
+          DEFAULT: '#f59e0b',
+          light: '#fcd34d',
+          dark: '#d97706',
         },
+        // Fresh Gradient brand stops (sidebar / login / primary surfaces)
         evergreen: {
-          800: '#0e3d2d',
-          900: '#0a2e21',
-          950: '#051f16',
+          800: '#059669',
+          900: '#0d9488',
+          950: '#0f766e',
         },
         dark: {
           900: '#0f172a', // Slate - Main text, "Next" in logo

@@ -78,6 +78,39 @@ async function attemptPendingBootstrap(client: SupabaseClientLike, email: string
   }
 }
 
+interface VerifySessionResult {
+  isAdmin: boolean
+  isUser: boolean
+  organizationId: string | null
+  organizations: Organization[]
+}
+
+/**
+ * One round trip for login verification (super-admin + profile + orgs).
+ * Replaces the old sequential verify-admin → verify-user calls, which cost
+ * two function invocations and two auth lookups on every login.
+ */
+async function verifySession(accessToken: string): Promise<VerifySessionResult> {
+  const fallback: VerifySessionResult = { isAdmin: false, isUser: false, organizationId: null, organizations: [] }
+  try {
+    const res = await fetch('/api/verify-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ access_token: accessToken }),
+    })
+    const data = await res.json().catch(() => null)
+    if (!data) return fallback
+    return {
+      isAdmin: data.isAdmin === true,
+      isUser: data.isUser === true,
+      organizationId: data.organizationId ?? null,
+      organizations: Array.isArray(data.organizations) ? data.organizations : [],
+    }
+  } catch {
+    return fallback
+  }
+}
+
 function getStoredAuth(): {
   userId: string | null
   userEmail: string | null
@@ -134,12 +167,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         supabase.auth.getSession().then(async ({ data: { session }, error }) => {
           if (!mounted || error?.message?.includes('Refresh') || error?.message?.includes('JWT')) return
           if (session?.access_token) {
-            const adminRes = await fetch('/api/verify-admin', {
-              headers: { 'Authorization': `Bearer ${session.access_token}` }
-            })
-            const adminData = await adminRes.json().catch(() => ({ isAdmin: false }))
-            if (adminData?.isAdmin && mounted) setIsSuperAdmin(true)
-            supabase.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token! })
+            const verified = await verifySession(session.access_token)
+            if (verified.isAdmin && mounted) setIsSuperAdmin(true)
           }
         })
         return
@@ -158,14 +187,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (session?.user) {
-        const verifyAdminUrl = `${window.location.origin}/api/verify-admin`
-        const verifyAdminRes = await fetch(verifyAdminUrl, {
-          method: 'GET',
-          credentials: 'include',
-          headers: { 'Authorization': `Bearer ${session.access_token}` }
-        })
-        const adminData = await verifyAdminRes.json().catch(() => ({ isAdmin: false }))
-        if (adminData?.isAdmin === true && mounted) {
+        const verified = await verifySession(session.access_token ?? '')
+        if (verified.isAdmin && mounted) {
           setIsSuperAdmin(true)
           setUser(session.user)
           setOrganization(null)
@@ -175,13 +198,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           if (!window.location.pathname.startsWith('/admin')) window.location.href = '/admin/dashboard'
           return
         }
-        const verifyUserRes = await fetch(`${window.location.origin}/api/verify-user`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ access_token: session.access_token ?? '' }),
-          credentials: 'include',
-        })
-        const verifyUserData = await verifyUserRes.json().catch(() => ({ isUser: false, organizationId: null, organizations: [] }))
+        const verifyUserData = verified
         if (verifyUserData?.isUser && verifyUserData?.organizationId && mounted) {
           const orgId = verifyUserData.organizationId as string
           const orgsFromApi = (verifyUserData.organizations ?? []) as { id: string; name: string; display_name: string }[]
@@ -191,9 +208,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUser(session.user)
           setOrganizations(orgsToSet)
           setOrganization(orgToSet)
-          if (session.access_token && session.refresh_token) {
-            await supabase.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token })
-          }
           localStorage.setItem(AUTH_KEYS.userId, session.user.id)
           localStorage.setItem(AUTH_KEYS.userEmail, session.user.email ?? '')
           localStorage.setItem(AUTH_KEYS.organizationId, orgId)
@@ -208,15 +222,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             : false
           let restored = false
           if (bootOk) {
-            const retryRes = await fetch(`${window.location.origin}/api/verify-user`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ access_token: session.access_token ?? '' }),
-              credentials: 'include',
-            }).catch(() => null)
-            const retryData = retryRes
-              ? await retryRes.json().catch(() => null)
-              : null
+            const retryData = await verifySession(session.access_token ?? '')
             if (retryData?.isUser && retryData?.organizationId && mounted) {
               const rOrgId = retryData.organizationId as string
               const rOrgs = (retryData.organizations ?? []) as { id: string; name: string; display_name: string }[]
@@ -269,12 +275,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const accessToken = data.session?.access_token
 
-    // Check if super admin first
-    const adminRes = await fetch('/api/verify-admin', {
-      headers: { 'Authorization': `Bearer ${accessToken}` }
-    })
-    const adminData = await adminRes.json().catch(() => ({ isAdmin: false }))
-    if (adminData?.isAdmin) {
+    // One round trip: super-admin check + profile + organizations.
+    let verifyData = await verifySession(accessToken ?? '')
+    if (verifyData.isAdmin) {
       setIsSuperAdmin(true)
       setUser(data.user)
       setOrganization(null)
@@ -283,21 +286,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       window.location.href = '/admin/dashboard'
       return { data, error: null }
     }
-
-    let verifyRes: Response
-    try {
-      verifyRes = await fetch('/api/verify-user', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ access_token: accessToken }),
-      })
-    } catch (e) {
-      if ((e as Error)?.name === 'AbortError') {
-        return { data: null, error: { message: 'Request was cancelled. Please try again.' } as unknown as Error }
-      }
-      throw e
-    }
-    let verifyData = await verifyRes.json().catch(() => ({ isUser: false, organizationId: null, organizations: [] }))
 
     if (!verifyData.isUser || !verifyData.organizationId) {
       // Phase 1.2: first login after email confirmation — the auth
@@ -308,14 +296,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         ? await attemptPendingBootstrap(supabase, data.user.email)
         : false
       if (bootstrapped) {
-        const retryRes = await fetch('/api/verify-user', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ access_token: accessToken }),
-        }).catch(() => null)
-        if (retryRes) {
-          verifyData = await retryRes.json().catch(() => verifyData)
-        }
+        verifyData = await verifySession(accessToken ?? '')
       }
     }
 
@@ -338,9 +319,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(data.user)
     setOrganizations(orgsToSet)
     setOrganization(orgToSet)
-    if (data.session?.access_token && data.session?.refresh_token) {
-      await supabase.auth.setSession({ access_token: data.session.access_token, refresh_token: data.session.refresh_token })
-    }
 
     if (typeof window !== 'undefined') {
       localStorage.setItem(AUTH_KEYS.userId, data.user.id)

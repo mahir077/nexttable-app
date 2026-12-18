@@ -176,7 +176,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         />
       )}
       <div
-        className={`fixed lg:relative top-0 left-0 z-50 bg-gradient-to-b from-evergreen-800 via-evergreen-900 to-evergreen-950 text-white h-screen shadow-[inset_-1px_0_0_rgba(201,162,39,0.35)] overflow-y-auto flex flex-col transition-all duration-300 ease-out lg:translate-x-0 ${
+        className={`fixed lg:relative top-0 left-0 z-50 bg-gradient-to-b from-evergreen-800 via-evergreen-900 to-evergreen-950 text-white h-screen shadow-[inset_-1px_0_0_rgba(255,255,255,0.18)] overflow-y-auto flex flex-col transition-all duration-300 ease-out lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         } ${isCollapsed ? 'w-20' : 'w-64'}`}
       >
@@ -235,7 +235,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
               href={item.href}
               title={isCollapsed ? item.name : undefined}
               className={`w-full flex items-center gap-3 px-6 py-3 hover:bg-white/5 transition-colors ${
-                item.active ? 'bg-white/10 text-white border-l-4 border-gold' : 'text-emerald-50/60 border-l-4 border-transparent'
+                item.active ? 'bg-white/20 text-white border-l-4 border-gold' : 'text-emerald-50/85 hover:text-white border-l-4 border-transparent'
               } ${isCollapsed ? 'justify-center px-3' : ''}`}
             >
               <span className="flex-shrink-0 [&_svg]:text-current">

@@ -361,7 +361,7 @@ export default function MenuManagementPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#faf7f1] p-4 lg:p-6 relative">
+    <div className="min-h-screen bg-[#f2fbf7] p-4 lg:p-6 relative">
       {/* Success toast */}
       {successMessage && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-xl bg-emerald-500 text-white font-bold shadow-lg animate-in fade-in duration-200">

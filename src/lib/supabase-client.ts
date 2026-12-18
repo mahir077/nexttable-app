@@ -23,11 +23,6 @@ export function getSupabase(): SupabaseClient {
         },
       },
     })
-    browserClient.auth.getSession().then(({ data: { session }, error }) => {
-      if (!error && session?.access_token && session?.refresh_token) {
-        browserClient.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token })
-      }
-    })
   }
   return browserClient
 }

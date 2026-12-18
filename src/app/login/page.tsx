@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useRouter } from 'next/navigation'
 
@@ -16,6 +16,11 @@ export default function LoginPage() {
 
   const { signIn, completeOnboarding } = useAuth()
   const router = useRouter()
+
+  // Warm the dashboard route while the user types, so entry feels instant.
+  useEffect(() => {
+    router.prefetch('/dashboard')
+  }, [router])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -78,7 +83,7 @@ export default function LoginPage() {
         </div>
 
         {/* Login Card */}
-        <div className="bg-[#fffdf8] rounded-3xl shadow-2xl p-8 border border-[#e7ddc8]">
+        <div className="bg-[#ffffff] rounded-3xl shadow-2xl p-8 border border-[#cdeadd]">
           <h2 className="text-2xl font-display font-bold text-slate-900 mb-6">{needsOnboarding ? 'Finish Setting Up' : 'Sign In'}</h2>
 
           {needsOnboarding ? (
@@ -101,7 +106,7 @@ export default function LoginPage() {
                     value={orgName}
                     onChange={(e) => setOrgName(e.target.value)}
                     disabled={loading}
-                    className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-slate-900 focus:border-gold focus:outline-none disabled:bg-slate-100"
+                    className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-slate-900 focus:border-emerald-500 focus:outline-none disabled:bg-slate-100"
                     placeholder="e.g. Mahraat Cafe"
                     autoComplete="organization"
                   />
@@ -112,7 +117,7 @@ export default function LoginPage() {
                   className={`w-full py-3 rounded-lg font-bold text-white text-lg transition-colors ${
                     loading
                       ? 'bg-slate-400 cursor-not-allowed'
-                      : 'bg-evergreen-800 hover:bg-evergreen-900 shadow-lg'
+                      : 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-lg shadow-emerald-600/30'
                   }`}
                 >
                   {loading ? 'Setting up...' : 'Create My Restaurant'}
@@ -138,7 +143,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={loading}
-                className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-slate-900 focus:border-gold focus:outline-none disabled:bg-slate-100"
+                className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-slate-900 focus:border-emerald-500 focus:outline-none disabled:bg-slate-100"
                 placeholder="your@email.com"
                 autoComplete="email"
               />
@@ -165,7 +170,7 @@ export default function LoginPage() {
               className={`w-full py-3 rounded-lg font-bold text-white text-lg transition-colors ${
                 loading
                   ? 'bg-slate-400 cursor-not-allowed'
-                  : 'bg-evergreen-800 hover:bg-evergreen-900 shadow-lg'
+                  : 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-lg shadow-emerald-600/30'
               }`}
             >
               {loading ? 'Signing in...' : 'Sign In'}
