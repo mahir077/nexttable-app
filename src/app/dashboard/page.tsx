@@ -542,22 +542,22 @@ export default function DashboardPage() {
             <section>
               <h2 className="text-xs font-semibold text-slate-600 uppercase tracking-widest mb-3 sm:mb-4">Today</h2>
               <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-                <div className="bg-gradient-to-br from-emerald-600 to-teal-500 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)]">
-                  <div className="text-xs text-white/85 font-black uppercase tracking-wide">Daily Sale</div>
+                <Link href="/reports" className="block bg-gradient-to-br from-emerald-600 to-teal-500 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)] hover:-translate-y-0.5 hover:shadow-[0_18px_36px_rgba(5,150,105,0.35)] active:scale-[0.98] transition-all cursor-pointer">
+                  <div className="flex items-center justify-between text-xs text-white/85 font-black uppercase tracking-wide">Daily Sale <span aria-hidden>→</span></div>
                   <div className="text-lg sm:text-xl md:text-2xl font-black text-white font-brand mt-0.5">৳{todayStats.totalRevenue.toLocaleString()}</div>
-                </div>
-                <div className="bg-gradient-to-br from-amber-500 to-orange-500 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)]">
-                  <div className="text-xs text-white/85 font-black uppercase tracking-wide">Orders</div>
+                </Link>
+                <Link href="/orders" className="block bg-gradient-to-br from-amber-500 to-orange-500 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)] hover:-translate-y-0.5 hover:shadow-[0_18px_36px_rgba(245,158,11,0.35)] active:scale-[0.98] transition-all cursor-pointer">
+                  <div className="flex items-center justify-between text-xs text-white/85 font-black uppercase tracking-wide">Orders <span aria-hidden>→</span></div>
                   <div className="text-lg sm:text-xl md:text-2xl font-black text-white font-brand mt-0.5">{todayStats.totalOrders}</div>
-                </div>
-                <div className="bg-gradient-to-br from-sky-500 to-blue-600 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)]">
-                  <div className="text-xs text-white/85 font-black uppercase tracking-wide">Weekly</div>
+                </Link>
+                <Link href="/reports" className="block bg-gradient-to-br from-sky-500 to-blue-600 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)] hover:-translate-y-0.5 hover:shadow-[0_18px_36px_rgba(14,165,233,0.35)] active:scale-[0.98] transition-all cursor-pointer">
+                  <div className="flex items-center justify-between text-xs text-white/85 font-black uppercase tracking-wide">Weekly <span aria-hidden>→</span></div>
                   <div className="text-lg sm:text-xl md:text-2xl font-black text-white font-brand mt-0.5">৳{weeklyRevenue.toLocaleString()}</div>
-                </div>
-                <div className="bg-gradient-to-br from-sky-500 to-blue-600 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)]">
-                  <div className="text-xs text-white/85 font-black uppercase tracking-wide">Avg Order</div>
+                </Link>
+                <Link href="/reports" className="block bg-gradient-to-br from-sky-500 to-blue-600 text-white rounded-3xl p-4 sm:p-5 shadow-[0_14px_32px_rgba(15,23,42,0.25)] hover:-translate-y-0.5 hover:shadow-[0_18px_36px_rgba(14,165,233,0.35)] active:scale-[0.98] transition-all cursor-pointer">
+                  <div className="flex items-center justify-between text-xs text-white/85 font-black uppercase tracking-wide">Avg Order <span aria-hidden>→</span></div>
                   <div className="text-lg sm:text-xl md:text-2xl font-black text-white font-brand mt-0.5">৳{todayStats.totalOrders > 0 ? (todayStats.totalRevenue / todayStats.totalOrders).toFixed(0) : '0'}</div>
-                </div>
+                </Link>
               </div>
             </section>
             )}
