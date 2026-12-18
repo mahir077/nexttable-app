@@ -50,6 +50,7 @@ export default function ReportsPage() {
   const [stockData, setStockData] = useState<{ opening_value?: number; total_in_value?: number; total_out_value?: number; current_value?: number; menu_item?: { name?: string; category?: string } }[]>([])
   const [purchases, setPurchases] = useState<{ total_amount?: number; purchase_date?: string }[]>([])
   const [loading, setLoading] = useState(true)
+  const [guardOrders, setGuardOrders] = useState<Array<{ id: string; order_number?: string | null; status: string; total: number; final_total?: number | null; discount_amount?: number | null; reject_reason?: string | null; created_at: string; customer_name?: string | null; order_items?: unknown[] }>>([])
   const [dateFilter, setDateFilter] = useState('today')
 
   const fetchStockData = async () => {
@@ -96,6 +97,20 @@ export default function ReportsPage() {
     fetchOrders()
     fetchStockData()
     fetchPurchases()
+    // Owner Guard: every order in period, any status
+    ;(async () => {
+      await ensureSession()
+      let q = supabase.from('orders')
+        .select('id, order_number, status, total, final_total, discount_amount, reject_reason, created_at, customer_name, order_items(id)')
+        .eq('organization_id', orgId)
+        .order('created_at', { ascending: false })
+        .limit(500)
+      if (dateFilter === 'today') { const t = new Date(); t.setHours(0,0,0,0); q = q.gte('created_at', t.toISOString()) }
+      else if (dateFilter === 'week') q = q.gte('created_at', new Date(Date.now() - 7*864e5).toISOString())
+      else if (dateFilter === 'month') q = q.gte('created_at', new Date(Date.now() - 30*864e5).toISOString())
+      const { data } = await q
+      setGuardOrders((data || []) as typeof guardOrders)
+    })()
   }, [orgId, dateFilter])
 
   const fetchOrders = async () => {
@@ -225,6 +240,7 @@ export default function ReportsPage() {
     { id: 'stock-value', name: 'Stock Value', icon: '📦' },
     { id: 'cost-analysis', name: 'Cost Analysis', icon: '💵' },
     { id: 'purchase-sales', name: 'Purchase vs Sales', icon: '📊' },
+    { id: 'owner-guard', name: 'Owner Guard', icon: '🛡️' },
   ]
 
   const totalPurchases = purchases.reduce((s, p) => s + (p.total_amount || 0), 0)
@@ -393,7 +409,12 @@ export default function ReportsPage() {
 
           {activeTab === 'cost-analysis' && (
             <div>
-              <div className="grid grid-cols-3 gap-3 lg:gap-4 mb-6">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 mb-6">
+                <div className={`bg-gradient-to-br ${totalRevenue > 0 && (totalCost/totalRevenue)*100 > 40 ? 'from-rose-600 to-red-500' : 'from-amber-500 to-orange-500'} text-white rounded-2xl p-4 min-w-0`}>
+                  <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Food Cost %</div>
+                  <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">{totalRevenue > 0 ? ((totalCost/totalRevenue)*100).toFixed(1) : '0.0'}%</div>
+                  <div className="text-xs text-white/80 mt-1">Target 28–35%</div>
+                </div>
                 <div className="bg-gradient-to-br from-emerald-600 to-teal-500 shadow-[0_8px_24px_rgba(5,150,105,0.35)] text-white rounded-2xl p-4 min-w-0">
                   <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Total Revenue</div>
                   <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{totalRevenue.toFixed(2)}</div>
@@ -471,6 +492,44 @@ export default function ReportsPage() {
               )}
             </div>
           )}
+
+          {activeTab === 'owner-guard' && (() => {
+            const rejected = guardOrders.filter(o => o.status === 'rejected')
+            const discounted = guardOrders.filter(o => o.status === 'paid' && (o.discount_amount ?? 0) > 0)
+            const zeroPaid = guardOrders.filter(o => o.status === 'paid' && (o.final_total ?? o.total ?? 0) === 0)
+            const headless = guardOrders.filter(o => ['pending','ready','served'].includes(o.status) && (!o.order_items || o.order_items.length === 0))
+            const totalDiscount = discounted.reduce((s,o) => s + (o.discount_amount ?? 0), 0)
+            const rejectedValue = rejected.reduce((s,o) => s + (o.total ?? 0), 0)
+            const label = (o: typeof guardOrders[number]) => o.order_number || `#${o.id.slice(0,8)}`
+            const when = (o: typeof guardOrders[number]) => new Date(o.created_at).toLocaleString()
+            const Section = ({ title, rows, render }: { title: string; rows: typeof guardOrders; render: (o: typeof guardOrders[number]) => string }) => (
+              <div className="bg-white rounded-xl border-2 border-slate-200 overflow-hidden mb-4">
+                <div className="p-4 border-b font-bold text-slate-900">{title} ({rows.length})</div>
+                {rows.length === 0 ? <div className="p-4 text-sm text-emerald-600 font-semibold">✅ কিছু পাওয়া যায়নি</div> : (
+                  <div className="divide-y">{rows.slice(0,20).map(o => (
+                    <div key={o.id} className="p-3 flex flex-wrap gap-2 items-center justify-between text-sm">
+                      <span className="font-bold text-slate-800">{label(o)}{o.customer_name ? ` · ${o.customer_name}` : ''}</span>
+                      <span className="text-slate-500">{when(o)}</span>
+                      <span className="font-semibold text-rose-600">{render(o)}</span>
+                    </div>))}</div>
+                )}
+              </div>
+            )
+            return (
+              <div>
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 mb-6">
+                  <div className="bg-gradient-to-br from-rose-600 to-red-500 text-white rounded-2xl p-4"><div className="text-[11px] text-white/85 font-black uppercase mb-1">Rejected / Void</div><div className="text-2xl font-black">{rejected.length}</div><div className="text-xs text-white/80">৳{rejectedValue.toFixed(0)} মূল্যের</div></div>
+                  <div className="bg-gradient-to-br from-amber-500 to-orange-500 text-white rounded-2xl p-4"><div className="text-[11px] text-white/85 font-black uppercase mb-1">মোট Discount</div><div className="text-2xl font-black">৳{totalDiscount.toFixed(0)}</div><div className="text-xs text-white/80">{discounted.length}টা bill-এ</div></div>
+                  <div className="bg-gradient-to-br from-slate-700 to-neutral-800 text-white rounded-2xl p-4"><div className="text-[11px] text-white/85 font-black uppercase mb-1">৳0 Paid Bill</div><div className="text-2xl font-black">{zeroPaid.length}</div><div className="text-xs text-white/80">free খাওয়ানো?</div></div>
+                  <div className="bg-gradient-to-br from-sky-600 to-blue-600 text-white rounded-2xl p-4"><div className="text-[11px] text-white/85 font-black uppercase mb-1">Item-ছাড়া Pending</div><div className="text-2xl font-black">{headless.length}</div><div className="text-xs text-white/80">ভুতুড়ে bill</div></div>
+                </div>
+                <Section title="❌ Rejected / Void Order" rows={rejected} render={o => `৳${(o.total??0).toFixed(0)}${o.reject_reason ? ` · ${o.reject_reason}` : ''}`} />
+                <Section title="🏷️ Discount দেওয়া Bill" rows={discounted} render={o => `-৳${(o.discount_amount??0).toFixed(0)}`} />
+                <Section title="⚠️ ৳0-তে Paid" rows={zeroPaid} render={() => '৳0'} />
+                <Section title="👻 Item-ছাড়া Pending Bill" rows={headless} render={o => `৳${(o.total??0).toFixed(0)}`} />
+              </div>
+            )
+          })()}
 
           {activeTab === 'purchase-sales' && (
             <div>
