@@ -580,7 +580,7 @@ export default function KitchenPage() {
       const { error: itemsError } = await insertOrderItems(orderItems)
       if (itemsError) {
         // Don't leave a headless order behind
-        await deleteOrderById(orgId, order.id)
+        await deleteOrderById(orgId, (order as { id: string }).id)
         throw itemsError
       }
       setShowAddModal(false)
