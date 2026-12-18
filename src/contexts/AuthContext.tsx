@@ -514,16 +514,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return
     }
     let cancelled = false
+    // Role comes from the membership in THIS organization (an owner
+    // in a branch has no users row there, only a membership).
     supabase
       .from('users')
-      .select('id, role')
+      .select('id, role, organization_id')
       .eq('auth_user_id', user.id)
-      .eq('organization_id', organization.id)
       .maybeSingle()
-      .then(({ data }: { data: { id: string; role: string } | null }) => {
-        if (cancelled) return
-        setRole(data?.role ?? null)
-        setProfileId(data?.id ?? null)
+      .then(async ({ data }: { data: { id: string; role: string; organization_id: string } | null }) => {
+        if (cancelled || !data) return
+        setProfileId(data.id)
+        if (data.organization_id === organization.id) {
+          setRole(data.role ?? null)
+          return
+        }
+        const { data: membership } = await supabase
+          .from('user_organizations')
+          .select('role')
+          .eq('user_id', data.id)
+          .eq('organization_id', organization.id)
+          .eq('is_active', true)
+          .maybeSingle()
+        if (!cancelled) setRole(membership?.role ?? null)
       })
     return () => { cancelled = true }
   }, [user?.id, organization?.id, supabase])

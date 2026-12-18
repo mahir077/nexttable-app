@@ -9,6 +9,7 @@ import Toast from '@/components/Toast'
 import { useToast } from '@/hooks/useToast'
 import { ensureSession } from '@/lib/supabase-client'
 import StaffManager from '@/components/StaffManager'
+import BranchManager from '@/components/BranchManager'
 import IntegrationsPanel from '@/components/IntegrationsPanel'
 import {
   fetchOrganizationById,
@@ -71,7 +72,7 @@ export default function SettingsPage() {
     }
   }, [organization])
 
-  const [activeTab, setActiveTab] = useState<'restaurant' | 'tables' | 'printer' | 'invoice' | 'staff' | 'integrations'>('restaurant')
+  const [activeTab, setActiveTab] = useState<'restaurant' | 'tables' | 'printer' | 'invoice' | 'staff' | 'branches' | 'integrations'>('restaurant')
   
   // Restaurant info state
   const [restaurantInfo, setRestaurantInfo] = useState({
@@ -692,6 +693,17 @@ export default function SettingsPage() {
           </button>
           <button
             type="button"
+            onClick={() => setActiveTab('branches')}
+            className={`px-6 py-4 whitespace-nowrap rounded-xl font-bold transition-all ml-1 ${
+              activeTab === 'branches'
+                ? 'bg-slate-900 text-white shadow-lg'
+                : 'bg-white text-slate-700 border-2 border-slate-200 hover:border-slate-300'
+            }`}
+          >
+            🏢 Branches
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveTab('integrations')}
             className={`px-6 py-4 whitespace-nowrap rounded-xl font-bold transition-all ml-1 ${
               activeTab === 'integrations'
@@ -706,6 +718,8 @@ export default function SettingsPage() {
 
       {/* Staff Tab */}
       {activeTab === 'staff' && <StaffManager />}
+
+      {activeTab === 'branches' && <BranchManager />}
 
       {/* Integrations Tab */}
       {activeTab === 'integrations' && <IntegrationsPanel />}

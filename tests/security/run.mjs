@@ -697,5 +697,78 @@ const NEW2 = '99999999-9999-4999-8999-999999999999'
   await db.close()
 }
 
+
+// =================================================================
+// PHASE B — migrations 001–017: multi-branch
+// =================================================================
+console.log('\n=== Phase B: multi-branch (001–017) ===')
+{
+  const db = await boot(17)
+  const O = await seed(db)
+
+  // owner creates a branch with menu copy
+  const created = await asUser(db, AUTH.ownerA, q =>
+    q(`SELECT public.create_branch($1, 'Branch A2', true) AS id`, [ORG_A]))
+  const branchId = created.out?.rows?.[0]?.id
+  const copied = branchId
+    ? (await db.query(`SELECT count(*)::int c FROM menu_items WHERE organization_id='${branchId}' AND deleted_at IS NULL`)).rows[0].c
+    : 0
+  const parent = branchId
+    ? (await db.query(`SELECT parent_organization_id p FROM organizations WHERE id='${branchId}'`)).rows[0].p
+    : null
+  report(!created.error && !!branchId && copied === 2 && parent === ORG_A,
+    'B1 owner creates branch; menu copied (2 items); parent linked',
+    `branch=${branchId} copied=${copied}`)
+
+  // non-owner cannot create a branch; owner cannot branch someone else's org
+  const cashierTry = await asUser(db, AUTH.cashierA, q =>
+    q(`SELECT public.create_branch($1, 'Nope', true) AS id`, [ORG_A]))
+  const foreignTry = await asUser(db, AUTH.ownerA, q =>
+    q(`SELECT public.create_branch($1, 'Nope', true) AS id`, [ORG_B]))
+  report(!!cashierTry.error && !!foreignTry.error,
+    'B2 cashier cannot create branch; owner cannot branch a foreign org')
+
+  // visibility: owner sees branch data; branch-less staff and other tenant do not
+  const ownerSees = await asUser(db, AUTH.ownerA, q =>
+    q(`SELECT count(*)::int c FROM menu_items WHERE organization_id=$1`, [branchId]))
+  const cashierSees = await asUser(db, AUTH.cashierA, q =>
+    q(`SELECT count(*)::int c FROM menu_items WHERE organization_id=$1`, [branchId]))
+  const staffBSees = await asUser(db, AUTH.staffB, q =>
+    q(`SELECT count(*)::int c FROM menu_items WHERE organization_id=$1`, [branchId]))
+  const staffBSeesA = await asUser(db, AUTH.staffB, q =>
+    q(`SELECT count(*)::int c FROM orders WHERE organization_id=$1`, [ORG_A]))
+  report(ownerSees.out.rows[0].c === 2 && cashierSees.out.rows[0].c === 0
+    && staffBSees.out.rows[0].c === 0 && staffBSeesA.out.rows[0].c === 0,
+    'B3 branch visible to owner only; cross-tenant still blocked')
+
+  // owner trades in the branch: order + settle via billing RPC
+  const branchItem = (await db.query(
+    `SELECT id, price::float p FROM menu_items WHERE organization_id='${branchId}' ORDER BY price DESC LIMIT 1`)).rows[0]
+  const mkOrder = await asUser(db, AUTH.ownerA, async q => {
+    const { rows } = await q(
+      `INSERT INTO orders (organization_id, order_number, status, subtotal, tax_amount, total)
+       VALUES ($1, 'ORD-BR1', 'pending', $2, 0, $2) RETURNING id`, [branchId, branchItem.p])
+    await q(
+      `INSERT INTO order_items (organization_id, order_id, menu_item_id, item_name, item_price, unit_price, quantity, subtotal)
+       VALUES ($1, $2, $3, 'x', $4, $4, 1, $4)`, [branchId, rows[0].id, branchItem.id, branchItem.p])
+    return rows[0].id
+  })
+  const branchOrderId = mkOrder.out
+  const payBranch = await asUser(db, AUTH.ownerA, q => { const [s2, p2] = pay(branchId, branchOrderId); return q(s2, p2) })
+  const kitchenPay = await asUser(db, AUTH.kitchenA, q => { const [s2, p2] = pay(branchId, branchOrderId); return q(s2, p2) })
+  report(!mkOrder.error && !payBranch.error && !!kitchenPay.error,
+    'B4 owner orders + settles in branch; main-org kitchen cannot pay branch bill')
+
+  // menu price guard is per-org: owner edits branch price, cashier still blocked at home
+  const ownerPrice = await asUser(db, AUTH.ownerA, q =>
+    q(`UPDATE menu_items SET price=260 WHERE id=$1`, [branchItem.id]))
+  const cashierPrice = await asUser(db, AUTH.cashierA, q =>
+    q(`UPDATE menu_items SET price=1 WHERE id=$1`, [ITEM_A1]))
+  report(!ownerPrice.error && !!cashierPrice.error,
+    'B5 owner can edit branch menu price; cashier still cannot edit main menu price')
+
+  await db.close()
+}
+
 console.log(`\n${passes} passed, ${failures} failed`)
 process.exit(failures ? 1 : 0)

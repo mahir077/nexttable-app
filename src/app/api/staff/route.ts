@@ -61,6 +61,25 @@ export async function POST(request: NextRequest) {
     .maybeSingle()
   let allowed = callerRow && ['owner', 'manager'].includes(callerRow.role as string)
   if (!allowed) {
+    // Branch owner/manager: profile lives in the main org, access
+    // to this org comes from the membership row.
+    const { data: profile } = await supabaseAdmin
+      .from('users')
+      .select('id')
+      .eq('auth_user_id', callerAuthId)
+      .maybeSingle()
+    if (profile) {
+      const { data: membership } = await supabaseAdmin
+        .from('user_organizations')
+        .select('role')
+        .eq('user_id', profile.id)
+        .eq('organization_id', organizationId)
+        .eq('is_active', true)
+        .maybeSingle()
+      allowed = !!membership && ['owner', 'manager'].includes(membership.role as string)
+    }
+  }
+  if (!allowed) {
     const { data: sa } = await supabaseAdmin
       .from('super_admins')
       .select('id')
