@@ -571,13 +571,18 @@ export default function KitchenPage() {
         item_name: item.name,
         item_name_bangla: item.name_bangla ?? null,
         quantity,
+        item_price: item.price,
         unit_price: item.price,
         subtotal: item.price * quantity,
         status: 'pending',
         organization_id: orgId,
       }))
       const { error: itemsError } = await insertOrderItems(orderItems)
-      if (itemsError) throw itemsError
+      if (itemsError) {
+        // Don't leave a headless order behind
+        await deleteOrderById(orgId, order.id)
+        throw itemsError
+      }
       setShowAddModal(false)
       fetchOrders()
     } catch (e) {

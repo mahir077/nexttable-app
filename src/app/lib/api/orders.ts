@@ -103,6 +103,7 @@ export async function createOrder(orderData: CreateOrderData): Promise<Order | n
       item_name: item.name,
       item_name_bangla: item.name_bangla,
       quantity: item.quantity,
+      item_price: item.price,
       unit_price: item.price,
       subtotal: item.price * item.quantity,
       notes: item.notes,
