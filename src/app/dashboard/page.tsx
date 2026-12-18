@@ -553,25 +553,25 @@ export default function DashboardPage() {
             <section>
           <h3 className="text-xs font-semibold text-slate-600 uppercase tracking-widest mb-3 sm:mb-4">Order type</h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            <Link href="/pos?type=dine-in" className="group flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
-              <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 shadow-[0_6px_16px_rgba(16,185,129,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg></span>
+            <Link href="/pos?type=dine-in" className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 sm:py-3.5 min-w-0 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
+              <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 shadow-[0_6px_16px_rgba(16,185,129,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg></span>
               <span>Dine-in</span>
-              <span className="text-xs text-slate-500 font-normal">({availableTablesCount} available)</span>
+              <span className="ml-auto text-[11px] font-black text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-2 py-0.5 whitespace-nowrap">{availableTablesCount} free</span>
             </Link>
-            <Link href="/pos?type=takeaway" className="group flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
-              <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 shadow-[0_6px_16px_rgba(245,158,11,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg></span>
+            <Link href="/pos?type=takeaway" className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 sm:py-3.5 min-w-0 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
+              <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 shadow-[0_6px_16px_rgba(245,158,11,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg></span>
               Takeaway
             </Link>
-            <Link href="/pos?type=online" className="group flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
-              <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 shadow-[0_6px_16px_rgba(139,92,246,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg></span>
+            <Link href="/pos?type=online" className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 sm:py-3.5 min-w-0 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
+              <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 shadow-[0_6px_16px_rgba(139,92,246,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg></span>
               Online
             </Link>
-            <Link href="/pos?type=event" className="group flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
-              <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 shadow-[0_6px_16px_rgba(236,72,153,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg></span>
+            <Link href="/pos?type=event" className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 sm:py-3.5 min-w-0 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
+              <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 shadow-[0_6px_16px_rgba(236,72,153,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg></span>
               Event
             </Link>
-            <Link href="/reservations" className="group flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
-              <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 shadow-[0_6px_16px_rgba(14,165,233,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg></span>
+            <Link href="/reservations" className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 sm:py-3.5 min-w-0 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
+              <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 shadow-[0_6px_16px_rgba(14,165,233,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg></span>
               Reservation
             </Link>
           </div>
@@ -583,46 +583,46 @@ export default function DashboardPage() {
               <h3 className="text-xs font-semibold text-slate-600 uppercase tracking-widest mb-3 sm:mb-4">Quick Actions</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                 {canBilling && (
-                <Link href="/billing" className="group flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
-                  <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-green-500 shadow-[0_6px_16px_rgba(5,150,105,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg></span>
+                <Link href="/billing" className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 sm:py-3.5 min-w-0 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
+                  <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-green-500 shadow-[0_6px_16px_rgba(5,150,105,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg></span>
                   <span>Billing Hub</span>
                 </Link>
                 )}
-                <Link href="/orders" className="group flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
-                  <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-[0_6px_16px_rgba(59,130,246,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg></span>
+                <Link href="/orders" className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 sm:py-3.5 min-w-0 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
+                  <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-[0_6px_16px_rgba(59,130,246,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg></span>
                   <span>Sales History</span>
                 </Link>
-                <Link href="/kitchen" className="group flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 shadow-[0_8px_24px_rgba(244,63,94,0.35)] hover:shadow-[0_12px_28px_rgba(244,63,94,0.45)] hover:-translate-y-0.5 active:scale-[0.98] text-white text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
-                  <span className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg></span>
+                <Link href="/kitchen" className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 sm:py-3.5 min-w-0 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 shadow-[0_8px_24px_rgba(244,63,94,0.35)] hover:shadow-[0_12px_28px_rgba(244,63,94,0.45)] hover:-translate-y-0.5 active:scale-[0.98] text-white text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
+                  <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg></span>
                   <span>KOT Screen</span>
                 </Link>
                 {canPOS && (
-                <button type="button" onClick={() => alert('Merge Token coming soon!')} className="group flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
-                  <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 shadow-[0_6px_16px_rgba(20,184,166,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg></span>
+                <button type="button" onClick={() => alert('Merge Token coming soon!')} className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 sm:py-3.5 min-w-0 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
+                  <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 shadow-[0_6px_16px_rgba(20,184,166,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg></span>
                   <span>Merge Token</span>
                 </button>
                 )}
                 {canPOS && (
-                <button type="button" onClick={openMergeModal} className="group flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
-                  <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-sky-600 shadow-[0_6px_16px_rgba(6,182,212,0.4)] flex items-center justify-center flex-shrink-0 text-white text-base group-hover:scale-110 transition-transform">🔀</span>
+                <button type="button" onClick={openMergeModal} className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 sm:py-3.5 min-w-0 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
+                  <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-sky-600 shadow-[0_6px_16px_rgba(6,182,212,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg></span>
                   <span>Merge Table</span>
                 </button>
                 )}
                 {canPOS && (
-                <button type="button" onClick={openChangeModal} className="group flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
-                  <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-[0_6px_16px_rgba(99,102,241,0.4)] flex items-center justify-center flex-shrink-0 text-white text-base group-hover:scale-110 transition-transform">↔️</span>
+                <button type="button" onClick={openChangeModal} className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 sm:py-3.5 min-w-0 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
+                  <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-[0_6px_16px_rgba(99,102,241,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16V4m0 0L3 8m4-4l4 4m6 4v12m0 0l4-4m-4 4l-4-4" /></svg></span>
                   <span>Change Table</span>
                 </button>
                 )}
                 {canManage && (
-                <Link href="/stock" className="group flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
-                  <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-600 to-yellow-500 shadow-[0_6px_16px_rgba(217,119,6,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg></span>
+                <Link href="/stock" className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 sm:py-3.5 min-w-0 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
+                  <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-600 to-yellow-500 shadow-[0_6px_16px_rgba(217,119,6,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg></span>
                   <span>Stock</span>
                 </Link>
                 )}
                 {canManage && (
-                <Link href="/menu" className="group flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
-                  <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-500 to-pink-600 shadow-[0_6px_16px_rgba(217,70,239,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg></span>
+                <Link href="/menu" className="group flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 sm:py-3.5 min-w-0 rounded-2xl bg-white border border-neutral-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.98] text-neutral-800 text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
+                  <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-fuchsia-500 to-pink-600 shadow-[0_6px_16px_rgba(217,70,239,0.4)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg></span>
                   <span>Menu</span>
                 </Link>
                 )}
@@ -661,51 +661,57 @@ export default function DashboardPage() {
                         role="button"
                         tabIndex={0}
                         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleTableClick(table); } }}
-                        className={`bg-white rounded-xl p-4 lg:p-6 border-2 min-h-[160px] lg:min-h-[200px] hover:shadow-xl transition-all cursor-pointer flex flex-col items-center justify-center text-center ${
-                          table.status === 'available' ? 'border-emerald-200 hover:border-emerald-400' :
-                          table.status === 'occupied' ? 'border-red-200 hover:border-red-400' :
-                          table.status === 'reserved' ? 'border-yellow-200 hover:border-yellow-400' :
-                          table.status === 'billing' ? 'border-blue-200 hover:border-blue-400' :
-                          'border-slate-200 hover:border-slate-400'
-                        }`}
+                        className="group bg-white rounded-3xl overflow-hidden border border-neutral-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.06)] hover:shadow-[0_14px_32px_rgba(15,23,42,0.14)] hover:-translate-y-1 active:scale-[0.98] transition-all cursor-pointer"
                       >
-                        <div className="text-3xl lg:text-4xl font-black text-slate-900 mb-3">
-                          {table.table_number}
-                        </div>
-                        <div className="text-xs lg:text-sm text-slate-500 mb-3 font-semibold uppercase">
-                          Table
-                        </div>
-                        <div className="text-base lg:text-lg text-slate-600 font-bold mb-2">
-                          👥 {table.seats} seats
-                        </div>
-                        {table.floor && (
-                          <div className="text-xs text-slate-500 mb-3">
-                            📍 {table.floor.name}
-                          </div>
-                        )}
-                        {foodStatus && (
-                          <span className={`mb-2 px-2 py-1 rounded text-xs font-bold uppercase ${foodStatus === 'kot' ? 'bg-amber-500 text-white' : 'bg-emerald-500 text-white'}`}>
-                            {foodStatus === 'kot' ? 'KOT' : 'At Table'}
-                          </span>
-                        )}
-                        <div className={`px-3 py-2 rounded-lg text-sm lg:text-base font-bold ${
-                          table.status === 'available' ? 'bg-emerald-100 text-emerald-700' :
-                          table.status === 'occupied' ? 'bg-red-100 text-red-700' :
-                          table.status === 'reserved' ? 'bg-yellow-100 text-yellow-700' :
-                          table.status === 'billing' ? 'bg-blue-100 text-blue-700' :
-                          'bg-slate-100 text-slate-600'
+                        <div className={`relative px-4 pt-4 pb-3 text-white bg-gradient-to-br ${
+                          table.status === 'available' ? 'from-emerald-500 to-teal-600' :
+                          table.status === 'occupied' ? 'from-rose-500 to-red-600' :
+                          table.status === 'reserved' ? 'from-amber-500 to-orange-500' :
+                          table.status === 'billing' ? 'from-sky-500 to-blue-600' :
+                          'from-slate-500 to-neutral-600'
                         }`}>
-                          {table.status === 'available' && '🟢 Available'}
-                          {table.status === 'occupied' && '🔴 Occupied'}
-                          {table.status === 'reserved' && '🟡 Reserved'}
-                          {table.status === 'billing' && '🔵 Billing'}
-                        </div>
-                        {pendingBill > 0 && (
-                          <div className="mt-3 pt-3 border-t border-slate-200 w-full">
-                            <div className="text-xs text-slate-500">Pending</div>
-                            <div className="text-lg font-bold text-emerald-700">৳{pendingBill.toFixed(0)}</div>
+                          <div className="absolute -right-4 -top-6 w-20 h-20 rounded-full bg-white/15" />
+                          <div className="absolute -right-1 top-8 w-10 h-10 rounded-full bg-white/10" />
+                          <div className="relative flex items-start justify-between gap-2">
+                            <div>
+                              <div className="text-[10px] font-black uppercase tracking-[0.2em] text-white/80">Table</div>
+                              <div className="text-4xl sm:text-5xl font-black font-brand leading-none mt-1">{table.table_number}</div>
+                            </div>
+                            <span className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wide whitespace-nowrap">
+                              <span className={`w-2 h-2 rounded-full bg-white ${table.status === 'occupied' ? 'animate-pulse' : ''}`} />
+                              {table.status}
+                            </span>
                           </div>
-                        )}
+                        </div>
+                        <div className="px-4 py-3.5">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="inline-flex items-center gap-1.5 bg-neutral-100 text-neutral-700 px-2.5 py-1 rounded-full text-xs font-bold">
+                              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 015-3.87m6-1.13a4 4 0 10-4-4m4 4a4 4 0 01-4-4m4 4v.01" /></svg>
+                              {table.seats} seats
+                            </span>
+                            {table.floor && (
+                              <span className="inline-flex items-center gap-1 bg-neutral-100 text-neutral-600 px-2.5 py-1 rounded-full text-xs font-semibold truncate max-w-full">
+                                <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                                {table.floor.name}
+                              </span>
+                            )}
+                            {foodStatus && (
+                              <span className={`px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wide text-white ${foodStatus === 'kot' ? 'bg-gradient-to-r from-amber-500 to-orange-500' : 'bg-gradient-to-r from-emerald-500 to-teal-500'}`}>
+                                {foodStatus === 'kot' ? '🍳 KOT' : '🍽 At Table'}
+                              </span>
+                            )}
+                          </div>
+                          {pendingBill > 0 ? (
+                            <div className="mt-3 flex items-center justify-between bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl px-3.5 py-2.5">
+                              <span className="text-[11px] font-black uppercase tracking-wide text-emerald-600">Pending bill</span>
+                              <span className="text-lg font-black font-brand text-emerald-700">৳{pendingBill.toLocaleString()}</span>
+                            </div>
+                          ) : (
+                            <div className="mt-3 text-xs font-semibold text-neutral-400">
+                              {table.status === 'available' ? 'Tap to start an order →' : table.status === 'occupied' ? 'Tap to view order →' : table.status === 'billing' ? 'Tap to take payment →' : 'Tap to open →'}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     )
                   })}

@@ -36,7 +36,7 @@ export default function Toast({ message, type, onClose }: ToastProps) {
 
   return (
     <div
-      className={`fixed top-4 right-4 ${style.bg} text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 z-50 min-w-[300px]`}
+      className={`fixed top-4 right-4 ${style.bg} text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 z-50 min-w-[260px] max-w-[calc(100vw-2rem)]`}
       role="alert"
     >
       <span className="text-2xl" aria-hidden>

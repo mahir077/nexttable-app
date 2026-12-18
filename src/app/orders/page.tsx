@@ -186,7 +186,7 @@ export default function OrdersPage() {
   const avgOrder = paidOrders > 0 ? totalRevenue / paidOrders : 0
 
   return (
-    <div className="min-h-screen bg-neutral-50 p-6">
+    <div className="min-h-screen bg-neutral-50 p-4 sm:p-6">
       {/* Header */}
       <div className="mb-6 flex items-center gap-4">
         <BackButton />
