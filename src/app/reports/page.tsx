@@ -250,16 +250,16 @@ export default function ReportsPage() {
           {activeTab === 'daily-sales' && (
             <div className="grid grid-cols-3 gap-3 lg:gap-4">
               <div className="bg-gradient-to-br from-emerald-600 to-teal-500 shadow-[0_8px_24px_rgba(5,150,105,0.35)] text-white rounded-2xl p-4 min-w-0">
-                <div className="text-xs lg:text-sm text-white font-brand whitespace-nowrap font-semibold mb-1">Total Revenue</div>
-                <div className="text-2xl lg:text-xl sm:text-2xl font-black text-emerald-700">৳{totalRevenue.toFixed(2)}</div>
+                <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Total Revenue</div>
+                <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{totalRevenue.toFixed(2)}</div>
               </div>
               <div className="bg-gradient-to-br from-sky-500 to-blue-600 shadow-[0_8px_24px_rgba(14,165,233,0.35)] text-white rounded-2xl p-4 min-w-0">
-                <div className="text-xs lg:text-sm text-white font-brand whitespace-nowrap font-semibold mb-1">Total Orders</div>
-                <div className="text-2xl lg:text-xl sm:text-2xl font-black text-blue-700">{totalOrders}</div>
+                <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Total Orders</div>
+                <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">{totalOrders}</div>
               </div>
               <div className="bg-gradient-to-br from-violet-500 to-purple-600 shadow-[0_8px_24px_rgba(139,92,246,0.35)] text-white rounded-2xl p-4 min-w-0">
-                <div className="text-xs lg:text-sm text-white font-brand whitespace-nowrap font-semibold mb-1">Avg Order</div>
-                <div className="text-2xl lg:text-xl sm:text-2xl font-black text-purple-700">৳{avgOrder.toFixed(2)}</div>
+                <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Avg Order</div>
+                <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{avgOrder.toFixed(2)}</div>
               </div>
             </div>
           )}
@@ -350,15 +350,15 @@ export default function ReportsPage() {
             <div className="grid grid-cols-3 gap-3 lg:gap-4">
               <div className="bg-white rounded-xl p-4 lg:p-6 border-2 border-emerald-200">
                 <div className="text-sm text-emerald-700 font-semibold mb-2">💵 Cash</div>
-                <div className="text-2xl lg:text-3xl font-bold text-emerald-700">৳{cashSales.toFixed(2)}</div>
+                <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{cashSales.toFixed(2)}</div>
               </div>
               <div className="bg-white rounded-xl p-4 lg:p-6 border-2 border-blue-200">
                 <div className="text-sm text-blue-700 font-semibold mb-2">💳 Card</div>
-                <div className="text-2xl lg:text-3xl font-bold text-blue-700">৳{cardSales.toFixed(2)}</div>
+                <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{cardSales.toFixed(2)}</div>
               </div>
               <div className="bg-white rounded-xl p-4 lg:p-6 border-2 border-purple-200">
                 <div className="text-sm text-purple-700 font-semibold mb-2">📱 Mobile</div>
-                <div className="text-2xl lg:text-3xl font-bold text-purple-700">৳{mobileSales.toFixed(2)}</div>
+                <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{mobileSales.toFixed(2)}</div>
               </div>
             </div>
           )}
@@ -367,16 +367,16 @@ export default function ReportsPage() {
             <div>
               <div className="grid grid-cols-3 gap-3 lg:gap-4 mb-6">
                 <div className="bg-gradient-to-br from-emerald-600 to-teal-500 shadow-[0_8px_24px_rgba(5,150,105,0.35)] text-white rounded-2xl p-4 min-w-0">
-                  <div className="text-xs lg:text-sm text-white font-brand whitespace-nowrap font-semibold mb-1">Total Revenue</div>
-                  <div className="text-2xl lg:text-xl sm:text-2xl font-black text-emerald-700">৳{totalRevenue.toFixed(2)}</div>
+                  <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Total Revenue</div>
+                  <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{totalRevenue.toFixed(2)}</div>
                 </div>
                 <div className="bg-gradient-to-br from-rose-500 to-red-600 shadow-[0_8px_24px_rgba(244,63,94,0.35)] text-white rounded-2xl p-4 min-w-0">
-                  <div className="text-xs lg:text-sm text-white font-brand whitespace-nowrap font-semibold mb-1">Total Cost</div>
-                  <div className="text-2xl lg:text-xl sm:text-2xl font-black text-red-700">৳{totalCost.toFixed(2)}</div>
+                  <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Total Cost</div>
+                  <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{totalCost.toFixed(2)}</div>
                 </div>
                 <div className="bg-gradient-to-br from-sky-500 to-blue-600 shadow-[0_8px_24px_rgba(14,165,233,0.35)] text-white rounded-2xl p-4 min-w-0">
-                  <div className="text-xs lg:text-sm text-white font-brand whitespace-nowrap font-semibold mb-1">Net Profit</div>
-                  <div className="text-2xl lg:text-xl sm:text-2xl font-black text-blue-700">৳{totalProfit.toFixed(2)}</div>
+                  <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Net Profit</div>
+                  <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{totalProfit.toFixed(2)}</div>
                   <div className="text-xs text-blue-700 mt-1">{profitMargin.toFixed(1)}% margin</div>
                 </div>
               </div>
@@ -448,17 +448,17 @@ export default function ReportsPage() {
             <div>
               <div className="grid grid-cols-3 gap-3 lg:gap-4 mb-6">
                 <div className="bg-gradient-to-br from-sky-500 to-blue-600 shadow-[0_8px_24px_rgba(14,165,233,0.35)] text-white rounded-2xl p-4 min-w-0">
-                  <div className="text-xs lg:text-sm text-white font-brand whitespace-nowrap font-semibold mb-1">Total Purchases</div>
-                  <div className="text-2xl lg:text-xl sm:text-2xl font-black text-blue-700">৳{totalPurchases.toFixed(2)}</div>
+                  <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Total Purchases</div>
+                  <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{totalPurchases.toFixed(2)}</div>
                   <div className="text-xs text-blue-700 mt-1">{purchases.length} purchases</div>
                 </div>
                 <div className="bg-gradient-to-br from-emerald-600 to-teal-500 shadow-[0_8px_24px_rgba(5,150,105,0.35)] text-white rounded-2xl p-4 min-w-0">
-                  <div className="text-xs lg:text-sm text-white font-brand whitespace-nowrap font-semibold mb-1">Total Sales</div>
-                  <div className="text-2xl lg:text-xl sm:text-2xl font-black text-emerald-700">৳{totalRevenue.toFixed(2)}</div>
+                  <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Total Sales</div>
+                  <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{totalRevenue.toFixed(2)}</div>
                   <div className="text-xs text-emerald-700 mt-1">{totalOrders} orders</div>
                 </div>
                 <div className="bg-gradient-to-br from-violet-500 to-purple-600 shadow-[0_8px_24px_rgba(139,92,246,0.35)] text-white rounded-2xl p-4 min-w-0">
-                  <div className="text-xs lg:text-sm text-white font-brand whitespace-nowrap font-semibold mb-1">Difference</div>
+                  <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Difference</div>
                   <div className={`text-2xl lg:text-xl sm:text-2xl font-black ${totalRevenue > totalPurchases ? 'text-emerald-700' : 'text-red-700'}`}>
                     ৳{(totalRevenue - totalPurchases).toFixed(2)}
                   </div>
@@ -543,20 +543,20 @@ export default function ReportsPage() {
             <div>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 mb-6">
                 <div className="bg-gradient-to-br from-sky-500 to-blue-600 shadow-[0_8px_24px_rgba(14,165,233,0.35)] text-white rounded-2xl p-4 min-w-0">
-                  <div className="text-xs lg:text-sm text-white font-brand whitespace-nowrap font-semibold mb-1">Opening Value</div>
-                  <div className="text-2xl lg:text-xl sm:text-2xl font-black text-blue-700">৳{stockData.reduce((sum, item) => sum + (item.opening_value || 0), 0).toFixed(2)}</div>
+                  <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Opening Value</div>
+                  <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{stockData.reduce((sum, item) => sum + (item.opening_value || 0), 0).toFixed(2)}</div>
                 </div>
                 <div className="bg-gradient-to-br from-emerald-600 to-teal-500 shadow-[0_8px_24px_rgba(5,150,105,0.35)] text-white rounded-2xl p-4 min-w-0">
-                  <div className="text-xs lg:text-sm text-white font-brand whitespace-nowrap font-semibold mb-1">Stock IN (+)</div>
-                  <div className="text-2xl lg:text-xl sm:text-2xl font-black text-emerald-700">৳{stockData.reduce((sum, item) => sum + (item.total_in_value || 0), 0).toFixed(2)}</div>
+                  <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Stock IN (+)</div>
+                  <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{stockData.reduce((sum, item) => sum + (item.total_in_value || 0), 0).toFixed(2)}</div>
                 </div>
                 <div className="bg-gradient-to-br from-rose-500 to-red-600 shadow-[0_8px_24px_rgba(244,63,94,0.35)] text-white rounded-2xl p-4 min-w-0">
-                  <div className="text-xs lg:text-sm text-white font-brand whitespace-nowrap font-semibold mb-1">Stock OUT (-)</div>
-                  <div className="text-2xl lg:text-xl sm:text-2xl font-black text-red-700">৳{stockData.reduce((sum, item) => sum + (item.total_out_value || 0), 0).toFixed(2)}</div>
+                  <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Stock OUT (-)</div>
+                  <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{stockData.reduce((sum, item) => sum + (item.total_out_value || 0), 0).toFixed(2)}</div>
                 </div>
                 <div className="bg-gradient-to-br from-violet-500 to-purple-600 shadow-[0_8px_24px_rgba(139,92,246,0.35)] text-white rounded-2xl p-4 min-w-0">
-                  <div className="text-xs lg:text-sm text-white font-brand whitespace-nowrap font-semibold mb-1">Closing Value</div>
-                  <div className="text-2xl lg:text-xl sm:text-2xl font-black text-purple-700">৳{stockData.reduce((sum, item) => sum + (item.current_value || 0), 0).toFixed(2)}</div>
+                  <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Closing Value</div>
+                  <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{stockData.reduce((sum, item) => sum + (item.current_value || 0), 0).toFixed(2)}</div>
                 </div>
               </div>
 

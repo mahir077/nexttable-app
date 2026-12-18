@@ -329,7 +329,7 @@ export default function ReportsSummaryPage() {
               <div className="bg-white rounded-xl p-4 lg:p-6 border-2 border-blue-200">
                 <h2 className="text-xl font-bold mb-2">📦 Current Stock Value</h2>
                 <p className="text-sm text-slate-600 mb-2">Total stock IN − OUT (all time)</p>
-                <div className="text-2xl lg:text-3xl font-bold text-blue-700">
+                <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">
                   {stockValue !== null ? `৳${stockValue.toFixed(2)}` : '—'}
                 </div>
               </div>
@@ -409,19 +409,19 @@ export default function ReportsSummaryPage() {
             <div className="grid grid-cols-3 gap-3 lg:gap-4">
               <div className="bg-white rounded-xl p-4 lg:p-6 border-2 border-emerald-200">
                 <div className="text-sm text-emerald-600 mb-2">💵 Cash</div>
-                <div className="text-2xl lg:text-3xl font-bold text-emerald-700">
+                <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">
                   ৳{cashSales.toFixed(2)}
                 </div>
               </div>
               <div className="bg-white rounded-xl p-4 lg:p-6 border-2 border-blue-200">
                 <div className="text-sm text-blue-600 mb-2">💳 Card</div>
-                <div className="text-2xl lg:text-3xl font-bold text-blue-700">
+                <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">
                   ৳{cardSales.toFixed(2)}
                 </div>
               </div>
               <div className="bg-white rounded-xl p-4 lg:p-6 border-2 border-purple-200">
                 <div className="text-sm text-purple-600 mb-2">📱 Mobile</div>
-                <div className="text-2xl lg:text-3xl font-bold text-purple-700">
+                <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">
                   ৳{mobileSales.toFixed(2)}
                 </div>
               </div>
