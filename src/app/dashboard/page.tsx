@@ -677,7 +677,7 @@ export default function DashboardPage() {
                               <div className="text-[10px] font-black uppercase tracking-[0.2em] text-white/80">Table</div>
                               <div className="text-4xl sm:text-5xl font-black font-brand leading-none mt-1">{table.table_number}</div>
                             </div>
-                            <span className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wide whitespace-nowrap">
+                            <span className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur px-2 py-1 rounded-full text-[10px] flex-shrink-0 font-black uppercase tracking-wide whitespace-nowrap">
                               <span className={`w-2 h-2 rounded-full bg-white ${table.status === 'occupied' ? 'animate-pulse' : ''}`} />
                               {table.status}
                             </span>
@@ -707,7 +707,7 @@ export default function DashboardPage() {
                               <span className="text-lg font-black font-brand text-emerald-700">৳{pendingBill.toLocaleString()}</span>
                             </div>
                           ) : (
-                            <div className="mt-3 text-xs font-semibold text-neutral-400">
+                            <div className="mt-3 text-xs font-semibold text-neutral-400 whitespace-nowrap overflow-hidden text-ellipsis">
                               {table.status === 'available' ? 'Tap to start an order →' : table.status === 'occupied' ? 'Tap to view order →' : table.status === 'billing' ? 'Tap to take payment →' : 'Tap to open →'}
                             </div>
                           )}
