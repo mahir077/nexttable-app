@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { enqueue, isOnline } from '@/lib/offline'
 import { supabase } from '@/lib/supabase-client'
 import BackButton from '@/components/BackButton'
 import { useToast } from '@/hooks/useToast'
@@ -259,6 +260,30 @@ export default function BillingPage() {
       // applied — and an already-paid order is rejected, so stock
       // can never be deducted twice for the same bill.
       const hasDiscount = discountType !== 'none' && discountValue > 0
+      if (!isOnline()) {
+        enqueue({
+          id: `settle-${selectedOrder.id}-${Date.now()}`,
+          kind: 'settle',
+          orgId,
+          rpcArgs: {
+            p_organization_id: orgId,
+            p_order_id: selectedOrder.id,
+            p_payment_method: splitEnabled ? (paymentParts[0]?.method ?? 'cash') : selectedPaymentMethod,
+            p_payments: splitEnabled
+              ? paymentParts.map(part => ({ method: part.method, amount: Number(part.amount) || 0 }))
+              : [{ method: selectedPaymentMethod, amount: finalTotal }],
+            p_discount_type: hasDiscount ? discountType : null,
+            p_discount_value: hasDiscount ? discountValue : 0,
+            p_discount_amount: hasDiscount ? discountAmount : 0,
+            p_final_total: hasDiscount ? finalTotal : null,
+          },
+          createdAt: Date.now(),
+        })
+        showToast('📴 Offline payment saved — internet এলেই sync হবে', 'success')
+        setSelectedOrder(null); setDiscountType('none'); setDiscountValue(0)
+        setSelectedPaymentMethod(null); setSplitEnabled(false); setPaymentParts([])
+        return
+      }
       const { error: rpcError } = await supabase.rpc('complete_order_payment', {
         p_organization_id: orgId,
         p_order_id: selectedOrder.id,

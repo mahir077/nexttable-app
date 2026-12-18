@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/useToast'
 import { useAuth } from '@/contexts/AuthContext'
 import { ensureSession } from '@/lib/supabase-client'
 import { createOrder, insertOrderItems } from '@/app/lib/db/orders'
+import { enqueue, isOnline, cacheSet, cacheGet } from '@/lib/offline'
 import { getTableStatus, updateTableStatus } from '@/app/lib/db/tables'
 
 const ORDER_TYPES = [
@@ -75,7 +76,15 @@ function POSContent() {
       if (!cancelled) {
         const unique = data.filter((cat, i, arr) => arr.findIndex(c => c.id === cat.id) === i)
         setCategories(unique)
+        cacheSet(`categories.${orgId}`, unique)
         if (unique.length > 0 && !selectedCategory) setSelectedCategory(unique[0])
+      }
+      setLoadingCategories(false)
+    }).catch(() => {
+      const cached = cacheGet<Category[]>(`categories.${orgId}`)
+      if (!cancelled && cached) {
+        setCategories(cached)
+        if (cached.length > 0 && !selectedCategory) setSelectedCategory(cached[0])
       }
       setLoadingCategories(false)
     })
@@ -96,6 +105,11 @@ function POSContent() {
     setLoadingItems(true)
     getMenuItemsByCategory(selectedCategory.id, orgId).then(data => {
       setMenuItems(data)
+      cacheSet(`items.${orgId}.${selectedCategory.id}`, data)
+      setLoadingItems(false)
+    }).catch(() => {
+      const cached = cacheGet<MenuItem[]>(`items.${orgId}.${selectedCategory.id}`)
+      if (cached) setMenuItems(cached)
       setLoadingItems(false)
     })
   }, [orgId, selectedCategory])
@@ -103,11 +117,13 @@ function POSContent() {
   // Floors & tables for dine-in (current org only)
   useEffect(() => {
     if (!orgId) return
-    getFloors(orgId!).then(setFloors)
+    getFloors(orgId!).then(data => { setFloors(data); cacheSet(`floors.${orgId}`, data) })
+      .catch(() => { const c = cacheGet<Floor[]>(`floors.${orgId}`); if (c) setFloors(c) })
   }, [orgId])
   useEffect(() => {
     if (!orgId || !selectedFloor) return
-    getTablesByFloor(selectedFloor.id, orgId).then(setTables)
+    getTablesByFloor(selectedFloor.id, orgId).then(data => { setTables(data); cacheSet(`tables.${orgId}.${selectedFloor.id}`, data) })
+      .catch(() => { const c = cacheGet<Table[]>(`tables.${orgId}.${selectedFloor.id}`); if (c) setTables(c) })
   }, [orgId, selectedFloor])
   useEffect(() => {
     if (floors.length > 0 && !selectedFloor) setSelectedFloor(floors[0])
@@ -440,6 +456,48 @@ function POSContent() {
   }
 
   const handleSendKOT = async () => {
+    if (!isOnline()) {
+      if (!orgId) { showToast('Restaurant not selected.', 'error'); return }
+      const orderNumber = `ORD-${Date.now()}`
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
+      enqueue({
+        id: orderNumber,
+        kind: 'create_order',
+        orgId,
+        payload: {
+          order_number: orderNumber,
+          order_type: orderType,
+          table_id: orderType === 'dine-in' ? selectedTable : null,
+          subtotal, tax: 0, discount: 0, total: subtotal, status: 'pending',
+          customer_name: customerName.trim() || null,
+          customer_phone: customerPhone.trim() || null,
+          delivery_address: orderType === 'online' ? (deliveryAddress.trim() || null) : null,
+          delivery_time: orderType === 'online' && deliveryTime ? deliveryTime : null,
+          guest_count: orderType === 'event' && guestCount ? parseInt(guestCount, 10) : null,
+          event_date: orderType === 'event' && eventDate ? eventDate : null,
+          organization_id: orgId,
+        },
+        items: cart.map(item => ({
+          menu_item_id: item.id, item_name: item.name,
+          item_name_bangla: item.name_bangla ?? null,
+          quantity: item.quantity, unit_price: item.price, item_price: item.price,
+          subtotal: item.price * item.quantity,
+          notes: item.notes?.trim() ? item.notes.trim() : null,
+          status: 'pending', organization_id: orgId,
+        })),
+        tableId: orderType === 'dine-in' ? selectedTable : null,
+        createdAt: Date.now(),
+      })
+      const tableLabel = orderType === 'dine-in' && selectedTable
+        ? `Table ${tables.find(t => t.id === selectedTable)?.table_number ?? '?'}`
+        : orderType.charAt(0).toUpperCase() + orderType.slice(1)
+      printKOT({ order_number: orderNumber, total: subtotal }, cart, tableLabel)
+      showToast(`📴 Offline order saved (${orderNumber}) — internet এলেই sync হবে`, 'success')
+      setCart([]); setCartOpen(false); setSelectedTable(null)
+      setCustomerName(''); setCustomerPhone(''); setDeliveryAddress('')
+      setDeliveryTime(''); setGuestCount(''); setEventDate('')
+      return
+    }
     await ensureSession()
     if (!orgId) {
       showToast('Restaurant not selected. Please go to Dashboard first or refresh the page.', 'error')
