@@ -176,7 +176,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         />
       )}
       <div
-        className={`fixed lg:relative top-0 left-0 z-50 bg-gradient-to-b from-evergreen-800 via-evergreen-900 to-evergreen-950 text-white h-screen shadow-[inset_-1px_0_0_rgba(255,255,255,0.18)] overflow-y-auto flex flex-col transition-all duration-300 ease-out lg:translate-x-0 ${
+        className={`fixed lg:relative top-0 left-0 z-50 bg-neutral-950 text-white h-screen border-r border-neutral-800 overflow-y-auto flex flex-col transition-all duration-300 ease-out lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         } ${isCollapsed ? 'w-20' : 'w-64'}`}
       >
@@ -187,13 +187,13 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
               <h1 className="text-xl font-display font-bold truncate text-white tracking-wide" title={organization?.display_name || organization?.name || savedRestaurantName || 'Restaurant'}>
                 {organization?.display_name || organization?.name || savedRestaurantName || 'Restaurant'}
               </h1>
-              <p className="text-[10px] text-gold-light mt-1 font-bold tracking-[0.35em] uppercase">
+              <p className="text-[10px] text-neutral-500 mt-1 font-bold tracking-[0.35em] uppercase">
                 NextTable POS
               </p>
             </div>
           )}
           {isCollapsed && (
-            <div className="text-lg font-display font-bold text-gold truncate max-w-[3rem]" title={organization?.display_name || organization?.name || savedRestaurantName || 'Restaurant'}>
+            <div className="text-lg font-display font-bold text-white truncate max-w-[3rem]" title={organization?.display_name || organization?.name || savedRestaurantName || 'Restaurant'}>
               {(organization?.display_name || organization?.name || savedRestaurantName || 'R').slice(0, 2)}
             </div>
           )}
@@ -202,7 +202,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="lg:hidden p-2 rounded-lg hover:bg-slate-800 text-slate-400"
+                className="lg:hidden p-2 rounded-lg hover:bg-neutral-800 text-neutral-400"
                 aria-label="Close menu"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -213,7 +213,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
             <button
               type="button"
               onClick={toggleCollapsed}
-              className="hidden lg:flex p-2 rounded-lg hover:bg-slate-800 text-slate-400"
+              className="hidden lg:flex p-2 rounded-lg hover:bg-neutral-800 text-neutral-400"
               aria-label="Toggle sidebar"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -234,8 +234,8 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
               key={item.href}
               href={item.href}
               title={isCollapsed ? item.name : undefined}
-              className={`w-full flex items-center gap-3 px-6 py-3 hover:bg-white/5 transition-colors ${
-                item.active ? 'bg-white/20 text-white border-l-4 border-gold' : 'text-emerald-50/85 hover:text-white border-l-4 border-transparent'
+              className={`w-full flex items-center gap-3 px-6 py-3 transition-colors ${
+                item.active ? 'bg-white text-black font-bold' : 'text-neutral-400 hover:text-white hover:bg-neutral-900'
               } ${isCollapsed ? 'justify-center px-3' : ''}`}
             >
               <span className="flex-shrink-0 [&_svg]:text-current">
@@ -257,13 +257,13 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
                   <button
                     type="button"
                     onClick={() => setShowOrgSwitcher(!showOrgSwitcher)}
-                    className="w-full px-3 py-2 text-left text-xs font-semibold text-gold-light bg-white/5 rounded-lg truncate hover:bg-white/10"
+                    className="w-full px-3 py-2 text-left text-xs font-semibold text-neutral-300 bg-neutral-900 rounded-lg truncate hover:bg-neutral-800"
                     title="Switch restaurant"
                   >
                     🏢 {organization?.display_name || organization?.name || savedRestaurantName || 'Restaurant'}
                   </button>
                   {showOrgSwitcher && (
-                    <div className="absolute bottom-full left-0 right-0 mb-1 py-1 bg-slate-900 border border-slate-700 rounded-lg shadow-xl z-50 max-h-40 overflow-y-auto">
+                    <div className="absolute bottom-full left-0 right-0 mb-1 py-1 bg-neutral-900 border border-neutral-700 rounded-lg shadow-xl z-50 max-h-40 overflow-y-auto">
                       {organizations.map(org => (
                         <button
                           key={org.id}
@@ -273,7 +273,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
                             setShowOrgSwitcher(false)
                           }}
                           className={`w-full px-3 py-2 text-left text-xs font-medium ${
-                            organization?.id === org.id ? 'bg-emerald-500/20 text-emerald-400' : 'text-slate-300 hover:bg-slate-800'
+                            organization?.id === org.id ? 'bg-white text-black font-bold' : 'text-neutral-300 hover:bg-neutral-800'
                           }`}
                         >
                           {org.display_name || org.name}
@@ -284,12 +284,12 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
                 </div>
               )}
               {!isCollapsed && organizations.length <= 1 && organization && (
-                <div className="px-3 py-2 mb-2 text-xs text-slate-400 truncate" title={organization?.display_name || organization?.name || savedRestaurantName || 'Restaurant'}>
+                <div className="px-3 py-2 mb-2 text-xs text-neutral-400 truncate" title={organization?.display_name || organization?.name || savedRestaurantName || 'Restaurant'}>
                   🏢 {organization?.display_name || organization?.name || savedRestaurantName || 'Restaurant'}
                 </div>
               )}
               {!isCollapsed && (
-                <div className="px-3 py-2 mb-2 text-xs text-slate-500 truncate" title={user.email}>
+                <div className="px-3 py-2 mb-2 text-xs text-neutral-500 truncate" title={user.email}>
                   {user.email}
                 </div>
               )}
@@ -298,7 +298,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
                 onClick={async () => {
                   await signOut()
                 }}
-                className={`w-full flex items-center justify-center gap-3 px-4 py-3 rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors font-semibold ${isCollapsed ? 'px-3' : ''}`}
+                className={`w-full flex items-center justify-center gap-3 px-4 py-3 rounded-lg border border-neutral-800 text-neutral-300 hover:bg-white hover:text-black transition-colors font-semibold ${isCollapsed ? 'px-3' : ''}`}
                 title="Sign out"
               >
                 <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

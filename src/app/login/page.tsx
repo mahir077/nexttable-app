@@ -106,7 +106,7 @@ export default function LoginPage() {
                     value={orgName}
                     onChange={(e) => setOrgName(e.target.value)}
                     disabled={loading}
-                    className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-slate-900 focus:border-emerald-500 focus:outline-none disabled:bg-slate-100"
+                    className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-slate-900 focus:border-neutral-900 focus:outline-none disabled:bg-slate-100"
                     placeholder="e.g. Mahraat Cafe"
                     autoComplete="organization"
                   />
@@ -117,7 +117,7 @@ export default function LoginPage() {
                   className={`w-full py-3 rounded-lg font-bold text-white text-lg transition-colors ${
                     loading
                       ? 'bg-slate-400 cursor-not-allowed'
-                      : 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-lg shadow-emerald-600/30'
+                      : 'bg-neutral-950 hover:bg-neutral-800 shadow-lg'
                   }`}
                 >
                   {loading ? 'Setting up...' : 'Create My Restaurant'}
@@ -143,7 +143,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={loading}
-                className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-slate-900 focus:border-emerald-500 focus:outline-none disabled:bg-slate-100"
+                className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl text-slate-900 focus:border-neutral-900 focus:outline-none disabled:bg-slate-100"
                 placeholder="your@email.com"
                 autoComplete="email"
               />
@@ -158,7 +158,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={loading}
-                className="w-full px-4 py-3 border-2 border-slate-200 rounded-lg text-slate-900 focus:border-emerald-500 focus:outline-none disabled:bg-slate-100"
+                className="w-full px-4 py-3 border-2 border-slate-200 rounded-lg text-slate-900 focus:border-neutral-900 focus:outline-none disabled:bg-slate-100"
                 placeholder="••••••••"
                 autoComplete="current-password"
               />
@@ -170,7 +170,7 @@ export default function LoginPage() {
               className={`w-full py-3 rounded-lg font-bold text-white text-lg transition-colors ${
                 loading
                   ? 'bg-slate-400 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-lg shadow-emerald-600/30'
+                  : 'bg-neutral-950 hover:bg-neutral-800 shadow-lg'
               }`}
             >
               {loading ? 'Signing in...' : 'Sign In'}

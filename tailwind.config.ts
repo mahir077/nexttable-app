@@ -19,15 +19,15 @@ const config: Config = {
           600: '#059669', // Hover, emphasis
         },
         gold: {
-          DEFAULT: '#f59e0b',
-          light: '#fcd34d',
-          dark: '#d97706',
+          DEFAULT: '#a3a3a3',
+          light: '#d4d4d4',
+          dark: '#737373',
         },
-        // Fresh Gradient brand stops (sidebar / login / primary surfaces)
+        // Minimal black stops (sidebar / login / primary dark surfaces)
         evergreen: {
-          800: '#059669',
-          900: '#0d9488',
-          950: '#0f766e',
+          800: '#171717',
+          900: '#0a0a0a',
+          950: '#000000',
         },
         dark: {
           900: '#0f172a', // Slate - Main text, "Next" in logo
@@ -36,7 +36,7 @@ const config: Config = {
         // Status (table states): use emerald-500, orange-500, purple-500, rose-500, blue-600
       },
       fontFamily: {
-        display: ['var(--font-display)', 'Georgia', 'serif'],
+        display: ['var(--font-outfit)', 'var(--font-inter)', 'sans-serif'],
         sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
         ui: ['var(--font-inter)', 'system-ui', 'sans-serif'],
         brand: ['var(--font-outfit)', 'sans-serif'],
