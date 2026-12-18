@@ -607,7 +607,7 @@ export default function SettingsPage() {
       <div className="mb-6 flex items-center gap-4">
         <BackButton />
         <div>
-          <h1 className="text-3xl lg:text-4xl font-display font-bold tracking-wide text-slate-900 mb-1">⚙️ SETTINGS</h1>
+          <h1 className="flex items-center gap-3 text-2xl lg:text-3xl font-display font-black tracking-wide text-slate-900 mb-1"><span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-slate-600 to-neutral-800 shadow-lg flex items-center justify-center text-xl flex-shrink-0">⚙️</span>Settings</h1>
           <p className="text-slate-600 text-sm">Manage your restaurant configuration</p>
         </div>
       </div>

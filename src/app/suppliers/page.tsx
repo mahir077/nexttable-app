@@ -151,7 +151,7 @@ export default function SuppliersPage() {
         <div className="flex items-center gap-3 lg:gap-4">
           <BackButton />
           <div>
-            <h1 className="flex items-center gap-3 text-2xl lg:text-3xl font-display font-black tracking-wide text-slate-900"><span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-sky-600 shadow-lg flex items-center justify-center text-xl flex-shrink-0">🏢</span>Suppliers</h1>
+            <h1 className="flex items-center gap-3 text-2xl lg:text-3xl font-display font-black tracking-wide text-slate-900"><span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-sky-600 shadow-lg flex items-center justify-center text-xl flex-shrink-0">🏢</span>Suppliers</h1>
             <p className="text-xs lg:text-sm text-slate-600">Manage your suppliers</p>
           </div>
         </div>

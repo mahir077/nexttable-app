@@ -96,7 +96,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/orders',
-      color: 'from-blue-500 to-indigo-600',
+      color: 'from-blue-500 to-blue-600',
       roles: ['owner', 'manager', 'cashier', 'waiter', 'kitchen', 'staff'],
       active: pathname === '/orders'
     },
@@ -109,7 +109,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/menu',
-      color: 'from-fuchsia-500 to-pink-600',
+      color: 'from-amber-500 to-orange-600',
       roles: ['owner', 'manager'],
       active: pathname === '/menu' || pathname.startsWith('/menu/')
     },
@@ -133,7 +133,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/suppliers',
-      color: 'from-cyan-500 to-sky-600',
+      color: 'from-sky-500 to-sky-600',
       roles: ['owner', 'manager'],
       active: pathname === '/suppliers'
     },
@@ -145,7 +145,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </svg>
       ),
       href: '/purchases',
-      color: 'from-violet-500 to-purple-600',
+      color: 'from-sky-500 to-blue-600',
       roles: ['owner', 'manager'],
       active: pathname === '/purchases'
     },

@@ -273,7 +273,7 @@ export default function StockPage() {
           <div className="text-xs text-white/85 font-black uppercase tracking-wide mb-1">Total OUT (Sales)</div>
           <div className="text-2xl lg:text-xl sm:text-2xl font-black text-white font-brand whitespace-nowrap">৳{totalOutValue.toFixed(2)}</div>
         </div>
-        <div className="bg-gradient-to-br from-violet-500 to-purple-600 shadow-[0_8px_24px_rgba(139,92,246,0.35)] text-white rounded-2xl p-4 min-w-0">
+        <div className="bg-gradient-to-br from-sky-500 to-blue-600 shadow-[0_8px_24px_rgba(14,165,233,0.35)] text-white rounded-2xl p-4 min-w-0">
           <div className="text-xs text-white/85 font-black uppercase tracking-wide mb-1">Total Items</div>
           <div className="text-2xl lg:text-xl sm:text-2xl font-black text-white font-brand whitespace-nowrap">{stockData.length}</div>
         </div>

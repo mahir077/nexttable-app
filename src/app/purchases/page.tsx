@@ -302,7 +302,7 @@ if (purchaseError) throw purchaseError
         <div className="flex items-center gap-3 lg:gap-4">
           <BackButton />
           <div>
-            <h1 className="flex items-center gap-3 text-2xl lg:text-3xl font-display font-black tracking-wide text-slate-900"><span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 shadow-lg flex items-center justify-center text-xl flex-shrink-0">📦</span>Purchases</h1>
+            <h1 className="flex items-center gap-3 text-2xl lg:text-3xl font-display font-black tracking-wide text-slate-900"><span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 shadow-lg flex items-center justify-center text-xl flex-shrink-0">📦</span>Purchases</h1>
             <p className="text-xs lg:text-sm text-slate-600">Purchase entry & history</p>
           </div>
         </div>

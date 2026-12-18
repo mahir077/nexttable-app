@@ -272,7 +272,7 @@ export default function OrdersPage() {
           <div className="text-xs text-white/85 font-black uppercase tracking-wide">Total Revenue</div>
           <div className="text-xl sm:text-2xl font-black font-brand mt-0.5 whitespace-nowrap">৳{totalRevenue.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
         </div>
-        <div className="bg-gradient-to-br from-violet-500 to-purple-600 text-white rounded-2xl p-4 shadow-[0_8px_24px_rgba(139,92,246,0.35)] min-w-0">
+        <div className="bg-gradient-to-br from-sky-500 to-blue-600 text-white rounded-2xl p-4 shadow-[0_8px_24px_rgba(14,165,233,0.35)] min-w-0">
           <div className="text-xs text-white/85 font-black uppercase tracking-wide">Avg Order</div>
           <div className="text-xl sm:text-2xl font-black font-brand mt-0.5 whitespace-nowrap">৳{avgOrder.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
         </div>
@@ -316,7 +316,7 @@ export default function OrdersPage() {
                       <span className={`inline-block px-2 py-0.5 rounded text-xs font-bold ${
                         order.order_type === 'dine-in' ? 'bg-blue-100 text-blue-700' :
                         order.order_type === 'takeaway' ? 'bg-orange-100 text-orange-700' :
-                        order.order_type === 'online' ? 'bg-violet-100 text-violet-700' :
+                        order.order_type === 'online' ? 'bg-sky-100 text-sky-700' :
                         'bg-slate-100 text-slate-700'
                       }`}>
                         {order.order_type?.toUpperCase() || 'DINE-IN'}
@@ -326,7 +326,7 @@ export default function OrdersPage() {
                       <span className={`inline-block px-2 py-0.5 rounded text-xs font-bold ${
                         order.payment_method === 'cash' ? 'bg-emerald-100 text-emerald-700' :
                         order.payment_method === 'card' ? 'bg-blue-100 text-blue-700' :
-                        order.payment_method === 'mobile' ? 'bg-purple-100 text-purple-700' :
+                        order.payment_method === 'mobile' ? 'bg-blue-100 text-blue-700' :
                         'bg-slate-100 text-slate-700'
                       }`}>
                         {order.payment_method?.toUpperCase() || 'CASH'}
@@ -409,7 +409,7 @@ export default function OrdersPage() {
                   <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${
                     selectedOrder.order_type === 'dine-in' ? 'bg-blue-100 text-blue-700' :
                     selectedOrder.order_type === 'takeaway' ? 'bg-orange-100 text-orange-700' :
-                    'bg-violet-100 text-violet-700'
+                    'bg-sky-100 text-sky-700'
                   }`}>
                     {selectedOrder.order_type?.toUpperCase()}
                   </span>

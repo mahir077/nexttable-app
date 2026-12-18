@@ -137,7 +137,7 @@ export default function ReservationsPage() {
         <div className="flex items-center gap-3 sm:gap-4 min-w-0">
           <BackButton />
           <div className="min-w-0">
-            <h1 className="text-xl sm:text-3xl lg:text-4xl font-display font-bold tracking-wide text-slate-900 truncate">📅 RESERVATIONS</h1>
+            <h1 className="flex items-center gap-3 text-2xl lg:text-3xl font-display font-black tracking-wide text-slate-900"><span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 shadow-lg flex items-center justify-center text-xl flex-shrink-0">📅</span>Reservations</h1>
             <p className="text-xs sm:text-sm text-slate-600">Table booking</p>
           </div>
         </div>

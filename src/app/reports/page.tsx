@@ -257,7 +257,7 @@ export default function ReportsPage() {
                 <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Total Orders</div>
                 <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">{totalOrders}</div>
               </div>
-              <div className="bg-gradient-to-br from-violet-500 to-purple-600 shadow-[0_8px_24px_rgba(139,92,246,0.35)] text-white rounded-2xl p-4 min-w-0">
+              <div className="bg-gradient-to-br from-sky-500 to-blue-600 shadow-[0_8px_24px_rgba(14,165,233,0.35)] text-white rounded-2xl p-4 min-w-0">
                 <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Avg Order</div>
                 <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{avgOrder.toFixed(2)}</div>
               </div>
@@ -356,8 +356,8 @@ export default function ReportsPage() {
                 <div className="text-sm text-blue-700 font-semibold mb-2">💳 Card</div>
                 <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{cardSales.toFixed(2)}</div>
               </div>
-              <div className="bg-white rounded-xl p-4 lg:p-6 border-2 border-purple-200">
-                <div className="text-sm text-purple-700 font-semibold mb-2">📱 Mobile</div>
+              <div className="bg-white rounded-xl p-4 lg:p-6 border-2 border-blue-200">
+                <div className="text-sm text-blue-700 font-semibold mb-2">📱 Mobile</div>
                 <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{mobileSales.toFixed(2)}</div>
               </div>
             </div>
@@ -457,12 +457,12 @@ export default function ReportsPage() {
                   <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{totalRevenue.toFixed(2)}</div>
                   <div className="text-xs text-emerald-700 mt-1">{totalOrders} orders</div>
                 </div>
-                <div className="bg-gradient-to-br from-violet-500 to-purple-600 shadow-[0_8px_24px_rgba(139,92,246,0.35)] text-white rounded-2xl p-4 min-w-0">
+                <div className="bg-gradient-to-br from-sky-500 to-blue-600 shadow-[0_8px_24px_rgba(14,165,233,0.35)] text-white rounded-2xl p-4 min-w-0">
                   <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Difference</div>
                   <div className={`text-2xl lg:text-xl sm:text-2xl font-black ${totalRevenue > totalPurchases ? 'text-emerald-700' : 'text-red-700'}`}>
                     ৳{(totalRevenue - totalPurchases).toFixed(2)}
                   </div>
-                  <div className="text-xs text-purple-700 mt-1">{totalRevenue > totalPurchases ? 'Profit' : 'Loss'}</div>
+                  <div className="text-xs text-blue-700 mt-1">{totalRevenue > totalPurchases ? 'Profit' : 'Loss'}</div>
                 </div>
               </div>
 
@@ -554,7 +554,7 @@ export default function ReportsPage() {
                   <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Stock OUT (-)</div>
                   <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{stockData.reduce((sum, item) => sum + (item.total_out_value || 0), 0).toFixed(2)}</div>
                 </div>
-                <div className="bg-gradient-to-br from-violet-500 to-purple-600 shadow-[0_8px_24px_rgba(139,92,246,0.35)] text-white rounded-2xl p-4 min-w-0">
+                <div className="bg-gradient-to-br from-sky-500 to-blue-600 shadow-[0_8px_24px_rgba(14,165,233,0.35)] text-white rounded-2xl p-4 min-w-0">
                   <div className="text-[11px] sm:text-xs text-white/85 font-black uppercase tracking-wide mb-1">Closing Value</div>
                   <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">৳{stockData.reduce((sum, item) => sum + (item.current_value || 0), 0).toFixed(2)}</div>
                 </div>
@@ -569,7 +569,7 @@ export default function ReportsPage() {
                   <span className="mx-2">-</span>
                   <span className="font-bold text-red-600">Sales (OUT)</span>
                   <span className="mx-2">=</span>
-                  <span className="font-bold text-purple-600">Closing Value</span>
+                  <span className="font-bold text-blue-600">Closing Value</span>
                 </div>
               </div>
 
@@ -604,15 +604,15 @@ export default function ReportsPage() {
                             <td className="px-4 py-3 text-right text-blue-600">৳{(item.opening_value ?? 0).toFixed(2)}</td>
                             <td className="px-4 py-3 text-right text-emerald-600 font-bold">+৳{(item.total_in_value ?? 0).toFixed(2)}</td>
                             <td className="px-4 py-3 text-right text-red-600 font-bold">-৳{(item.total_out_value ?? 0).toFixed(2)}</td>
-                            <td className="px-4 py-3 text-right font-black text-lg text-purple-600">৳{(item.current_value ?? 0).toFixed(2)}</td>
+                            <td className="px-4 py-3 text-right font-black text-lg text-blue-600">৳{(item.current_value ?? 0).toFixed(2)}</td>
                           </tr>
                         ))}
-                        <tr className="border-t-2 bg-purple-50 font-bold">
+                        <tr className="border-t-2 bg-blue-50 font-bold">
                           <td colSpan={2} className="px-4 py-4 text-right text-slate-800">TOTAL:</td>
                           <td className="px-4 py-4 text-right text-blue-700">৳{stockData.reduce((s, i) => s + (i.opening_value ?? 0), 0).toFixed(2)}</td>
                           <td className="px-4 py-4 text-right text-emerald-700">+৳{stockData.reduce((s, i) => s + (i.total_in_value ?? 0), 0).toFixed(2)}</td>
                           <td className="px-4 py-4 text-right text-red-700">-৳{stockData.reduce((s, i) => s + (i.total_out_value ?? 0), 0).toFixed(2)}</td>
-                          <td className="px-4 py-4 text-right text-xl text-purple-700">৳{stockData.reduce((s, i) => s + (i.current_value ?? 0), 0).toFixed(2)}</td>
+                          <td className="px-4 py-4 text-right text-xl text-blue-700">৳{stockData.reduce((s, i) => s + (i.current_value ?? 0), 0).toFixed(2)}</td>
                         </tr>
                       </tbody>
                     </table>

@@ -372,7 +372,7 @@ export default function MenuManagementPage() {
       <div className="mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-center gap-4">
           <BackButton />
-          <h1 className="flex items-center gap-3 text-2xl lg:text-3xl font-display font-black tracking-wide text-slate-900"><span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-pink-600 shadow-lg flex items-center justify-center text-xl flex-shrink-0">🍽️</span>Menu</h1>
+          <h1 className="flex items-center gap-3 text-2xl lg:text-3xl font-display font-black tracking-wide text-slate-900"><span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 shadow-lg flex items-center justify-center text-xl flex-shrink-0">🍽️</span>Menu</h1>
         </div>
         <button
           type="button"
@@ -389,7 +389,7 @@ export default function MenuManagementPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-3 mb-6">
-          <div className="bg-gradient-to-br from-fuchsia-500 to-pink-600 shadow-[0_8px_24px_rgba(217,70,239,0.35)] text-white rounded-2xl p-4 min-w-0">
+          <div className="bg-gradient-to-br from-amber-500 to-orange-600 shadow-[0_8px_24px_rgba(245,158,11,0.35)] text-white rounded-2xl p-4 min-w-0">
             <div className="text-xs text-white/85 font-black uppercase tracking-wide mb-1">Total Items</div>
             <div className="text-2xl font-brand font-black text-white">{menuItems.length}</div>
           </div>

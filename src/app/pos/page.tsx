@@ -16,7 +16,7 @@ const ORDER_TYPES = [
   { id: 'dine-in', label: 'Dine-in', emoji: '🍽️', color: 'emerald', border: 'border-emerald-400', bg: 'bg-emerald-50' },
   { id: 'takeaway', label: 'Takeaway', emoji: '🥡', color: 'amber', border: 'border-amber-400', bg: 'bg-amber-50' },
   { id: 'online', label: 'Online', emoji: '🛵', color: 'sky', border: 'border-sky-400', bg: 'bg-sky-50' },
-  { id: 'event', label: 'Event', emoji: '🎉', color: 'violet', border: 'border-violet-400', bg: 'bg-violet-50' },
+  { id: 'event', label: 'Event', emoji: '🎉', color: 'violet', border: 'border-sky-400', bg: 'bg-sky-50' },
 ] as const
 
 type OrderTypeId = typeof ORDER_TYPES[number]['id']
@@ -638,11 +638,11 @@ function POSContent() {
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleOrderTypeChange('online'); } }}
                 className={`relative p-4 rounded-3xl border-2 cursor-pointer transition-all min-h-[44px] active:scale-[0.98] ${
                   orderType === 'online'
-                    ? 'bg-gradient-to-br from-violet-500 to-purple-600 border-transparent text-white shadow-[0_10px_28px_rgba(139,92,246,0.4)] -translate-y-0.5'
-                    : 'bg-white border-slate-200 hover:border-violet-300 shadow-[0_2px_10px_rgba(15,23,42,0.05)]'
+                    ? 'bg-gradient-to-br from-sky-500 to-blue-600 border-transparent text-white shadow-[0_10px_28px_rgba(14,165,233,0.4)] -translate-y-0.5'
+                    : 'bg-white border-slate-200 hover:border-sky-300 shadow-[0_2px_10px_rgba(15,23,42,0.05)]'
                 }`}
               >
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 shadow-lg flex items-center justify-center text-2xl mb-3">🛵</div>
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 shadow-lg flex items-center justify-center text-2xl mb-3">🛵</div>
                 <div className="font-black text-lg">Online</div>
                 <div className="text-xs opacity-70 mb-2">Home delivery</div>
                 <Link href="/kitchen" className="text-xs font-black opacity-80 hover:opacity-100 flex items-center gap-1" onClick={e => e.stopPropagation()}>
@@ -656,11 +656,11 @@ function POSContent() {
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleOrderTypeChange('event'); } }}
                 className={`relative p-4 rounded-3xl border-2 cursor-pointer transition-all min-h-[44px] active:scale-[0.98] ${
                   orderType === 'event'
-                    ? 'bg-gradient-to-br from-pink-500 to-rose-500 border-transparent text-white shadow-[0_10px_28px_rgba(236,72,153,0.4)] -translate-y-0.5'
-                    : 'bg-white border-slate-200 hover:border-pink-300 shadow-[0_2px_10px_rgba(15,23,42,0.05)]'
+                    ? 'bg-gradient-to-br from-orange-500 to-rose-500 border-transparent text-white shadow-[0_10px_28px_rgba(249,115,22,0.4)] -translate-y-0.5'
+                    : 'bg-white border-slate-200 hover:border-orange-300 shadow-[0_2px_10px_rgba(15,23,42,0.05)]'
                 }`}
               >
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 shadow-lg flex items-center justify-center text-2xl mb-3">🎉</div>
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 shadow-lg flex items-center justify-center text-2xl mb-3">🎉</div>
                 <div className="font-black text-lg">Event</div>
                 <div className="text-xs opacity-70 mb-2">Party booking</div>
                 <Link href="/kitchen" className="text-xs font-black opacity-80 hover:opacity-100 flex items-center gap-1" onClick={e => e.stopPropagation()}>

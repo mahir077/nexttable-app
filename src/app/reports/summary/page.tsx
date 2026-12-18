@@ -294,7 +294,7 @@ export default function ReportsSummaryPage() {
                     {totalOrders}
                   </div>
                 </div>
-                <div className="bg-gradient-to-br from-violet-500 to-purple-600 shadow-[0_8px_24px_rgba(139,92,246,0.35)] text-white rounded-2xl p-4 min-w-0">
+                <div className="bg-gradient-to-br from-sky-500 to-blue-600 shadow-[0_8px_24px_rgba(14,165,233,0.35)] text-white rounded-2xl p-4 min-w-0">
                   <div className="text-xs lg:text-sm text-white/85 font-black uppercase tracking-wide mb-1">Avg Order</div>
                   <div className="text-2xl lg:text-xl sm:text-2xl font-black text-white font-brand whitespace-nowrap">
                     ৳{avgOrder.toFixed(2)}
@@ -419,8 +419,8 @@ export default function ReportsSummaryPage() {
                   ৳{cardSales.toFixed(2)}
                 </div>
               </div>
-              <div className="bg-white rounded-xl p-4 lg:p-6 border-2 border-purple-200">
-                <div className="text-sm text-purple-600 mb-2">📱 Mobile</div>
+              <div className="bg-white rounded-xl p-4 lg:p-6 border-2 border-blue-200">
+                <div className="text-sm text-blue-600 mb-2">📱 Mobile</div>
                 <div className="text-lg sm:text-2xl font-black font-brand text-white whitespace-nowrap">
                   ৳{mobileSales.toFixed(2)}
                 </div>
