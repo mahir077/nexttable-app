@@ -320,9 +320,12 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
               )}
               <button
                 type="button"
-                onClick={async () => {
-                  await signOut()
-                  window.location.href = '/login'
+                onClick={() => {
+                  // Don't await: dashboard's org-retry reload can race the
+                  // redirect. Local session is cleared synchronously in
+                  // signOut before its network call.
+                  void signOut()
+                  window.location.replace('/login')
                 }}
                 className={`w-full flex items-center justify-center gap-3 px-4 py-3 rounded-lg border border-neutral-200 text-neutral-700 hover:bg-neutral-950 hover:text-white transition-colors font-semibold ${isCollapsed ? 'px-3' : ''}`}
                 title="Sign out"
