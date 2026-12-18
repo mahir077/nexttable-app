@@ -901,7 +901,7 @@ export default function KitchenPage() {
   )
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white p-4 lg:p-6">
+    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white p-4 lg:p-6">
       {toast && <Toast message={toast.message} type={toast.type} onClose={hideToast} />}
 
       {/* Header */}
@@ -909,16 +909,16 @@ export default function KitchenPage() {
         <div className="flex items-center gap-4">
           <BackButton />
           <div>
-            <h1 className="text-3xl lg:text-4xl font-display font-bold tracking-wide">🍳 Kitchen</h1>
+            <h1 className="flex items-center gap-3 text-3xl lg:text-4xl font-display font-black tracking-wide"><span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 shadow-[0_10px_28px_rgba(244,63,94,0.45)] flex items-center justify-center text-2xl flex-shrink-0">🍳</span>Kitchen</h1>
             <p className="text-slate-400 text-sm mt-0.5">
-            {orders.length} active · Pending {pendingOrders.length} · Ready {readyOrders.length}
+            {pendingOrders.length + readyOrders.length} active · Pending {pendingOrders.length} · Ready {readyOrders.length}
             </p>
           </div>
         </div>
         <button
           type="button"
           onClick={openAddModal}
-          className="min-h-[48px] px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-white rounded-xl font-bold transition-all shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 active:scale-[0.98]"
+          className="min-h-[48px] px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white rounded-2xl font-black transition-all shadow-[0_10px_28px_rgba(5,150,105,0.45)] active:scale-[0.98]"
         >
           + Add Order
         </button>
@@ -949,10 +949,10 @@ export default function KitchenPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6 mb-8">
             {/* Pending Column */}
             <div className="flex flex-col min-h-[200px]">
-              <div className="bg-orange-500/15 rounded-xl p-4 mb-4 border-2 border-orange-400/40 shadow-lg shadow-orange-500/10">
-                <h3 className="font-bold text-orange-200 flex items-center justify-between text-lg">
+              <div className="relative overflow-hidden bg-gradient-to-r from-amber-500 to-orange-600 rounded-3xl p-4 mb-4 shadow-[0_12px_32px_rgba(245,158,11,0.4)]">
+                <h3 className="relative font-black text-white flex items-center justify-between text-lg">
                   <span className="flex items-center gap-2">🟠 Pending</span>
-                  <span className="bg-orange-500/30 text-white rounded-full w-10 h-10 flex items-center justify-center font-black text-lg tabular-nums">
+                  <span className="bg-white/25 backdrop-blur text-white rounded-full w-10 h-10 flex items-center justify-center font-black text-lg tabular-nums">
                     {pendingOrders.length}
                   </span>
                 </h3>
@@ -970,10 +970,10 @@ export default function KitchenPage() {
 
             {/* Ready Column */}
             <div className="flex flex-col min-h-[200px]">
-              <div className="bg-emerald-500/15 rounded-xl p-4 mb-4 border-2 border-emerald-400/40 shadow-lg shadow-emerald-500/10">
-                <h3 className="font-bold text-emerald-200 flex items-center justify-between text-lg">
+              <div className="relative overflow-hidden bg-gradient-to-r from-emerald-500 to-teal-600 rounded-3xl p-4 mb-4 shadow-[0_12px_32px_rgba(16,185,129,0.4)]">
+                <h3 className="relative font-black text-white flex items-center justify-between text-lg">
                   <span className="flex items-center gap-2">🟢 Ready</span>
-                  <span className="bg-emerald-500/30 text-white rounded-full w-10 h-10 flex items-center justify-center font-black text-lg tabular-nums">
+                  <span className="bg-white/25 backdrop-blur text-white rounded-full w-10 h-10 flex items-center justify-center font-black text-lg tabular-nums">
                     {readyOrders.length}
                   </span>
                 </h3>
