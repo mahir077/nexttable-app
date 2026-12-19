@@ -117,40 +117,41 @@ export default function SuperAdminDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-violet-950 via-purple-900 to-slate-900 flex items-center justify-center">
-        <div className="text-center text-white">
-          <div className="text-5xl mb-4 animate-bounce">👑</div>
-          <p className="font-bold">Super Admin Panel লোড হচ্ছে…</p>
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-12 h-12 mx-auto mb-4 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-xl font-black">N</div>
+          <div className="animate-spin rounded-full h-8 w-8 border-[3px] border-slate-200 border-t-violet-600 mx-auto mb-3" />
+          <p className="font-bold text-slate-600">Super Admin Panel লোড হচ্ছে…</p>
         </div>
       </div>
     )
   }
 
   const statCards = [
-    { label: 'মোট Client', value: stats.total, icon: '🏪', grad: 'from-violet-600 to-purple-500' },
-    { label: 'Active', value: stats.active, icon: '✅', grad: 'from-emerald-600 to-teal-500' },
-    { label: 'মাসিক আয় (MRR)', value: `৳${stats.mrr.toLocaleString()}`, icon: '💰', grad: 'from-sky-600 to-blue-500' },
-    { label: 'Overdue', value: stats.overdue, icon: '🚨', grad: 'from-rose-600 to-red-500' },
-    { label: '৭ দিনে Due', value: stats.dueSoon, icon: '⏰', grad: 'from-amber-500 to-orange-500' },
+    { label: 'মোট Client', value: stats.total, icon: '🏪', chip: 'bg-violet-100 text-violet-700' },
+    { label: 'Active', value: stats.active, icon: '✓', chip: 'bg-emerald-100 text-emerald-700' },
+    { label: 'মাসিক আয় (MRR)', value: `৳${stats.mrr.toLocaleString()}`, icon: '৳', chip: 'bg-sky-100 text-sky-700' },
+    { label: 'Overdue', value: stats.overdue, icon: '!', chip: 'bg-rose-100 text-rose-700' },
+    { label: '৭ দিনে Due', value: stats.dueSoon, icon: '◷', chip: 'bg-amber-100 text-amber-700' },
   ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-violet-50 via-white to-slate-50 p-4 lg:p-8">
+    <div className="min-h-screen bg-slate-100 p-4 lg:p-8">
       <div className="max-w-7xl mx-auto">
-        <div className="rounded-3xl bg-gradient-to-r from-violet-800 via-purple-700 to-fuchsia-600 text-white p-6 lg:p-8 mb-6 shadow-[0_16px_40px_rgba(124,58,237,0.35)]">
+        <div className="rounded-2xl bg-slate-900 text-white px-5 py-5 lg:px-7 mb-5 shadow-lg">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 className="text-3xl lg:text-4xl font-black">👑 Super Admin Panel</h1>
-              <p className="text-white/85 mt-1 font-semibold">NextTable-এর সব client এক জায়গায় — Mahraat IT</p>
+              <h1 className="text-2xl lg:text-3xl font-black tracking-tight">Super Admin Panel</h1>
+              <p className="text-slate-400 mt-0.5 text-sm font-semibold">NextTable · Mahraat IT — সব client, plan আর payment এক জায়গায়</p>
             </div>
             <div className="flex gap-2">
               <button
                 onClick={() => router.push('/admin/create-client')}
-                className="px-5 py-3 bg-white text-violet-800 rounded-2xl font-black shadow hover:scale-[1.02] transition"
+                className="px-4 py-2.5 bg-violet-600 text-white rounded-xl font-black shadow hover:bg-violet-500 transition whitespace-nowrap"
               >
-                ➕ নতুন Client
+                + নতুন Client
               </button>
-              <Link href="/dashboard" className="px-5 py-3 bg-white/15 text-white rounded-2xl font-bold backdrop-blur hover:bg-white/25 transition">
+              <Link href="/dashboard" className="px-4 py-2.5 bg-white/10 text-white rounded-xl font-bold hover:bg-white/20 transition whitespace-nowrap">
                 ← App-এ ফিরো
               </Link>
             </div>
@@ -159,10 +160,10 @@ export default function SuperAdminDashboard() {
 
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3 lg:gap-4 mb-6">
           {statCards.map(c => (
-            <div key={c.label} className={`bg-gradient-to-br ${c.grad} text-white rounded-2xl p-4 shadow-lg`}>
-              <div className="text-2xl mb-1">{c.icon}</div>
-              <div className="text-2xl lg:text-3xl font-black">{c.value}</div>
-              <div className="text-xs font-bold text-white/85 uppercase tracking-wide">{c.label}</div>
+            <div key={c.label} className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70">
+              <div className={`w-9 h-9 rounded-xl ${c.chip} flex items-center justify-center font-black mb-2.5`}>{c.icon}</div>
+              <div className="text-2xl lg:text-[28px] leading-none font-black text-slate-900">{c.value}</div>
+              <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wide mt-1.5">{c.label}</div>
             </div>
           ))}
         </div>
@@ -172,9 +173,9 @@ export default function SuperAdminDashboard() {
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="🔍 Restaurant / owner / email খুঁজো…"
-            className="flex-1 min-w-0 px-4 py-3 rounded-2xl border-2 border-violet-200 bg-white font-semibold text-slate-900 focus:outline-none focus:border-violet-500"
+            className="flex-1 min-w-0 px-4 py-3 rounded-xl border border-slate-200 bg-white shadow-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500/40 focus:border-violet-500"
           />
-          <button onClick={loadClients} className="px-5 py-3 bg-violet-100 text-violet-800 rounded-2xl font-bold hover:bg-violet-200">
+          <button onClick={loadClients} className="px-4 py-3 bg-white border border-slate-200 shadow-sm text-slate-700 rounded-xl font-bold hover:bg-slate-50">
             🔄 Refresh
           </button>
         </div>
@@ -202,11 +203,11 @@ export default function SuperAdminDashboard() {
             {filtered.map(client => (
               <div
                 key={client.id}
-                className={`bg-white rounded-3xl border-2 p-5 shadow-sm ${client.is_active ? 'border-violet-100' : 'border-rose-200 opacity-80'}`}
+                className={`bg-white rounded-2xl border p-5 shadow-sm hover:shadow-md transition ${client.is_active ? 'border-slate-200/80' : 'border-rose-200 opacity-80'}`}
               >
                 <div className="flex items-start justify-between gap-2 mb-3">
                   <div className="min-w-0">
-                    <div className="font-black text-lg text-slate-900 truncate">🏪 {client.restaurant_name}</div>
+                    <div className="font-black text-[17px] text-slate-900 truncate">{client.restaurant_name}</div>
                     <div className="text-sm text-slate-500 font-semibold truncate">{client.owner_name} · {client.owner_email}</div>
                   </div>
                   {client.is_active
@@ -263,7 +264,7 @@ export default function SuperAdminDashboard() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => markPaid(client.id)}
-                    className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-black shadow"
+                    className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black shadow-sm transition"
                   >
                     💰 Paid করো
                   </button>
