@@ -319,14 +319,6 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
                   {user.email}
                 </div>
               )}
-              {isSuperAdmin && !isCollapsed && (
-                <Link
-                  href="/admin/dashboard"
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3 mb-2 rounded-lg bg-gradient-to-r from-violet-600 to-purple-500 text-white font-bold shadow-[0_8px_20px_rgba(124,58,237,0.35)]"
-                >
-                  👑 Super Admin Panel
-                </Link>
-              )}
               <button
                 type="button"
                 onClick={() => {
