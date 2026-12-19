@@ -86,9 +86,15 @@ export default function OrderAlert() {
       if (navigator.vibrate) navigator.vibrate([200, 100, 200])
       setAlerts(prev => [order, ...prev].slice(0, 3))
       if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification('🔔 নতুন Order এসেছে!', {
-          body: `${order.order_number} · ৳${Number(order.total).toLocaleString()}${order.customer_name ? ` · ${order.customer_name}` : ''}`,
-        })
+        const title = '🔔 নতুন Order এসেছে!'
+        const body = `${order.channel === 'website' ? '🌐 Website' : '🧾 POS'} · ${order.order_number} · ৳${Number(order.total).toLocaleString()}${order.customer_name ? ` · ${order.customer_name}` : ''}`
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.ready
+            .then(reg => reg.showNotification(title, { body, tag: order.id, requireInteraction: true }))
+            .catch(() => { try { new Notification(title, { body }) } catch { /* ignore */ } })
+        } else {
+          try { new Notification(title, { body }) } catch { /* ignore */ }
+        }
       }
       setTimeout(() => setAlerts(prev => prev.filter(a => a.id !== order.id)), 120000)
     }
@@ -140,7 +146,13 @@ export default function OrderAlert() {
     return soundReady ? null : (
       <button
         type="button"
-        onClick={() => { playBell(audioRef); setSoundReady(true) }}
+        onClick={() => {
+          playBell(audioRef)
+          setSoundReady(true)
+          if ('Notification' in window && Notification.permission === 'default') {
+            void Notification.requestPermission()
+          }
+        }}
         className="fixed bottom-5 right-5 z-[100] px-4 py-3 rounded-full bg-slate-900 text-white font-black shadow-2xl border-2 border-amber-400"
       >
         🔔 Order bell চালু করো

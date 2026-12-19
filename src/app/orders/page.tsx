@@ -5,6 +5,7 @@ import { supabase, ensureSession } from '@/lib/supabase-client'
 import { getOrderWithItems } from '@/app/lib/api/orders'
 import { openCashDrawer } from '@/app/lib/cashDrawer'
 import BackButton from '@/components/BackButton'
+import PendingOrders from '@/components/PendingOrders'
 import ConfirmModal, { type PendingConfirm } from '@/components/ConfirmModal'
 import Toast from '@/components/Toast'
 import { useToast } from '@/hooks/useToast'
@@ -209,6 +210,8 @@ export default function OrdersPage() {
           <p className="text-slate-600">Order history & management</p>
         </div>
       </div>
+
+      <PendingOrders />
 
       {/* Filters - compact in one row */}
       <div className="bg-white rounded-lg p-4 border border-slate-200 mb-4">

@@ -16,6 +16,25 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
   const { user, role, organization, organizations, switchOrganization, signOut } = useAuth()
   const [showOrgSwitcher, setShowOrgSwitcher] = useState(false)
   const [savedRestaurantName, setSavedRestaurantName] = useState('')
+  const [pendingCount, setPendingCount] = useState(0)
+
+  useEffect(() => {
+    const orgId = organization?.id ?? localStorage.getItem('current_organization_id')
+    if (!orgId) return
+    let cancelled = false
+    const load = async () => {
+      const { supabase } = await import('@/lib/supabase-client')
+      const { count } = await supabase
+        .from('orders')
+        .select('id', { count: 'exact', head: true })
+        .eq('organization_id', orgId)
+        .eq('status', 'pending')
+      if (!cancelled) setPendingCount(count ?? 0)
+    }
+    void load()
+    const timer = setInterval(load, 15000)
+    return () => { cancelled = true; clearInterval(timer) }
+  }, [organization?.id])
 
 
   useEffect(() => {
@@ -268,7 +287,10 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
                 {item.icon}
               </span>
               {!isCollapsed && (
-                <span className="text-sm font-semibold tracking-wide">{item.name}</span>
+                <span className="text-sm font-semibold tracking-wide flex-1">{item.name}</span>
+              )}
+              {item.href === '/orders' && pendingCount > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-xs font-black animate-pulse">{pendingCount}</span>
               )}
             </Link>
           ))}
