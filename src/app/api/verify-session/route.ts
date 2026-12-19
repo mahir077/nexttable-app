@@ -79,19 +79,10 @@ export async function POST(request: NextRequest) {
   const isAdmin =
     adminRows.length > 0 &&
     (adminRows[0] as { is_active?: boolean }).is_active !== false
-  if (isAdmin) {
-    return NextResponse.json({
-      isAdmin: true,
-      isUser: false,
-      organizationId: null,
-      organizations: [],
-    })
-  }
-
   const userRow = (userRows[0] as { id: string; organization_id: string | null } | undefined) ?? null
   if (!userRow) {
     return NextResponse.json({
-      isAdmin: false,
+      isAdmin,
       isUser: false,
       organizationId: null,
       organizations: [],
@@ -117,7 +108,7 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json({
-    isAdmin: false,
+    isAdmin,
     isUser: true,
     organizationId: userRow.organization_id ?? '',
     organizations,
