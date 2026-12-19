@@ -220,8 +220,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (session?.user) {
         const verified = await verifySession(session.access_token ?? '')
-        if (verified.isAdmin && mounted) {
-          setIsSuperAdmin(true)
+        if (verified.isAdmin && mounted) setIsSuperAdmin(true)
+        if (verified.isAdmin && !verified.organizationId && mounted) {
           setUser(session.user)
           setOrganization(null)
           setOrganizations([])
@@ -308,8 +308,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     // One round trip: super-admin check + profile + organizations.
     let verifyData = await verifySession(accessToken ?? '')
-    if (verifyData.isAdmin) {
-      setIsSuperAdmin(true)
+    if (verifyData.isAdmin) setIsSuperAdmin(true)
+    if (verifyData.isAdmin && !verifyData.organizationId) {
       setUser(data.user)
       setOrganization(null)
       setOrganizations([])

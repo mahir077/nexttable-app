@@ -108,7 +108,7 @@ export default function DashboardPage() {
   // Super admin: redirect to admin dashboard (no restaurant org)
   useEffect(() => {
     if (authLoading) return
-    if (isSuperAdmin && typeof window !== 'undefined') {
+    if (isSuperAdmin && !hasOrg && typeof window !== 'undefined') {
       window.location.href = '/admin/dashboard'
       return
     }

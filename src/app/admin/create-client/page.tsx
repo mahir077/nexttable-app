@@ -288,7 +288,7 @@ Login URL: ${data.credentials.loginUrl}
                 onChange={(e) => setFormData({ ...formData, planName: e.target.value })}
                 className="w-full px-4 py-3 border-2 rounded-lg border-slate-200 text-slate-900 font-bold bg-white"
               >
-                {['Trial', 'Starter', 'Classic', 'Gold', 'Signature', 'Infinite'].map(p => (
+                {['Trial', 'Basic', 'Starter', 'Classic', 'Gold', 'Signature', 'Infinite'].map(p => (
                   <option key={p} value={p}>{p}</option>
                 ))}
               </select>

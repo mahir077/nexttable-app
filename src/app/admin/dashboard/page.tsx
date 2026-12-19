@@ -242,7 +242,7 @@ export default function SuperAdminDashboard() {
                     onChange={e => patch(client.id, { plan_name: e.target.value }, '📦 Plan বদলানো হয়েছে')}
                     className="flex-1 min-w-0 px-3 py-2 rounded-xl border-2 border-slate-200 font-bold text-slate-800 bg-white"
                   >
-                    {['Trial', 'Starter', 'Classic', 'Gold', 'Signature', 'Infinite'].map(p => (
+                    {['Trial', 'Basic', 'Starter', 'Classic', 'Gold', 'Signature', 'Infinite'].map(p => (
                       <option key={p} value={p}>{p}</option>
                     ))}
                   </select>
