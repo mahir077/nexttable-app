@@ -45,6 +45,7 @@ export default function OrderAlert() {
   const { organization } = useAuth()
   const router = useRouter()
   const [alerts, setAlerts] = useState<NewOrder[]>([])
+  const [soundReady, setSoundReady] = useState(false)
   const audioRef = useRef<AudioContext | null>(null)
   const seenRef = useRef<Set<string>>(new Set())
   const orgId = organization?.id ?? (typeof window !== 'undefined' ? localStorage.getItem('current_organization_id') : null)
@@ -53,6 +54,7 @@ export default function OrderAlert() {
   useEffect(() => {
     const unlock = () => {
       playBellSilent(audioRef)
+      setSoundReady(true)
       if ('Notification' in window && Notification.permission === 'default') {
         void Notification.requestPermission()
       }
@@ -77,7 +79,7 @@ export default function OrderAlert() {
           body: `${order.order_number} · ৳${Number(order.total).toLocaleString()}${order.customer_name ? ` · ${order.customer_name}` : ''}`,
         })
       }
-      setTimeout(() => setAlerts(prev => prev.filter(a => a.id !== order.id)), 20000)
+      setTimeout(() => setAlerts(prev => prev.filter(a => a.id !== order.id)), 120000)
     }
 
     ;(async () => {
@@ -99,7 +101,7 @@ export default function OrderAlert() {
     // Polling fallback every 20s (realtime can drop on mobile networks):
     // announce pending orders created in the last 60 seconds.
     const poll = setInterval(async () => {
-      const since = new Date(Date.now() - 60000).toISOString()
+      const since = new Date(Date.now() - 5 * 60000).toISOString()
       const { data } = await supabase
         .from('orders')
         .select('id, order_number, channel, customer_name, total')
@@ -107,7 +109,7 @@ export default function OrderAlert() {
         .eq('status', 'pending')
         .gte('created_at', since)
       ;(data ?? []).forEach(o => announce(o as NewOrder))
-    }, 20000)
+    }, 10000)
 
     return () => {
       cancelled = true
@@ -116,7 +118,24 @@ export default function OrderAlert() {
     }
   }, [orgId])
 
-  if (alerts.length === 0) return null
+  useEffect(() => {
+    if (alerts.length === 0) return
+    const repeat = setInterval(() => playBell(audioRef), 6000)
+    return () => clearInterval(repeat)
+  }, [alerts.length])
+
+  if (!orgId) return null
+  if (alerts.length === 0) {
+    return soundReady ? null : (
+      <button
+        type="button"
+        onClick={() => { playBell(audioRef); setSoundReady(true) }}
+        className="fixed bottom-5 right-5 z-[100] px-4 py-3 rounded-full bg-slate-900 text-white font-black shadow-2xl border-2 border-amber-400"
+      >
+        🔔 Order bell চালু করো
+      </button>
+    )
+  }
 
   return (
     <div className="fixed top-4 right-4 z-[100] space-y-2 w-[calc(100vw-2rem)] max-w-sm">

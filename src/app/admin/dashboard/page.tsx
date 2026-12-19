@@ -10,6 +10,7 @@ interface Client {
   restaurant_name: string
   owner_email: string
   owner_name: string
+  owner_auth_id: string | null
   plan_name: string
   monthly_fee: number
   start_date: string
@@ -29,6 +30,8 @@ export default function SuperAdminDashboard() {
   const [search, setSearch] = useState('')
   const [toast, setToast] = useState('')
   const [error, setError] = useState('')
+  const [resetFor, setResetFor] = useState<string | null>(null)
+  const [newPassword, setNewPassword] = useState('')
 
   const getSession = async () => {
     const { supabase } = await import('@/lib/supabase-client')
@@ -101,6 +104,25 @@ export default function SuperAdminDashboard() {
       last_payment_date: today.toISOString().split('T')[0],
       next_payment_due: nextDue.toISOString().split('T')[0],
     }, '💰 Payment recorded!')
+  }
+
+  const showToastMsg = (msg: string) => { setToast(msg); setTimeout(() => setToast(''), 3500) }
+
+  const resetPassword = async (client: Client) => {
+    if (!client.owner_auth_id || newPassword.length < 6) {
+      showToastMsg('⚠️ Password কমপক্ষে 6 অক্ষর দাও')
+      return
+    }
+    const res = await fetch('/api/admin/reset-password', {
+      method: 'POST',
+      headers: await authHeaders(),
+      body: JSON.stringify({ authUserId: client.owner_auth_id, newPassword }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) { showToastMsg('⚠️ ' + (data.error ?? 'Password বদলানো যায়নি')); return }
+    showToastMsg(`🔑 ${client.restaurant_name}-এর password বদলানো হয়েছে`)
+    setResetFor(null)
+    setNewPassword('')
   }
 
   const stats = useMemo(() => ({
@@ -232,9 +254,58 @@ export default function SuperAdminDashboard() {
                   </div>
                 </div>
 
-                <div className="text-xs font-semibold text-slate-500 mb-3">
-                  {client.days_running} দিন চলছে · শুরু {new Date(client.start_date).toLocaleDateString('en-BD')}
-                  {client.last_payment_date && <> · শেষ payment {new Date(client.last_payment_date).toLocaleDateString('en-BD')}</>}
+                <div className="bg-slate-50 rounded-xl px-3 py-2.5 mb-3 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-500">👤 Login User</span>
+                    <span className="text-sm font-black text-slate-800 truncate">{client.owner_email}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-500">🔑 Password</span>
+                    <button
+                      type="button"
+                      onClick={() => { setResetFor(resetFor === client.id ? null : client.id); setNewPassword('') }}
+                      className="text-xs font-black text-violet-700 bg-violet-100 px-2.5 py-1 rounded-full"
+                    >
+                      বদলাও
+                    </button>
+                  </div>
+                  {resetFor === client.id && (
+                    <div className="flex gap-2 pt-1">
+                      <input
+                        type="text"
+                        value={newPassword}
+                        onChange={e => setNewPassword(e.target.value)}
+                        placeholder="নতুন password (min 6)"
+                        className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-slate-200 font-bold text-slate-800 text-sm bg-white"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => resetPassword(client)}
+                        className="px-3 py-2 rounded-lg bg-violet-600 text-white font-black text-sm"
+                      >
+                        সেভ
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="mb-3">
+                  <div className="flex justify-between text-xs font-bold mb-1">
+                    <span className="text-slate-500">📅 মেয়াদ: {new Date(client.start_date).toLocaleDateString('en-BD')} → {new Date(client.next_payment_due).toLocaleDateString('en-BD')}</span>
+                    <span className={client.days_until_due < 0 ? 'text-rose-600' : client.days_until_due <= 7 ? 'text-amber-600' : 'text-emerald-600'}>
+                      {client.days_until_due < 0 ? `${Math.abs(client.days_until_due)} দিন overdue` : `${client.days_until_due} দিন বাকি`}
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${client.days_until_due < 0 ? 'bg-rose-500' : client.days_until_due <= 7 ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                      style={{ width: `${Math.min(100, Math.max(4, (client.days_running / Math.max(1, client.days_running + Math.max(0, client.days_until_due))) * 100))}%` }}
+                    />
+                  </div>
+                  <div className="text-xs font-semibold text-slate-500 mt-1">
+                    {client.days_running} দিন চলছে
+                    {client.last_payment_date && <> · শেষ payment {new Date(client.last_payment_date).toLocaleDateString('en-BD')}</>}
+                  </div>
                 </div>
 
                 <div className="flex gap-2 mb-3">

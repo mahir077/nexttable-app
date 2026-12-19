@@ -104,10 +104,32 @@ export async function GET(request: Request) {
       }
     }
 
+    // Fallback owner lookup via public.users (old orgs may have no owner_id)
+    const orgOwnerFallback = new Map<string, { email: string; name: string; auth_user_id: string }>()
+    if (orgIds.length > 0) {
+      const inFilter = orgIds.map((id) => encodeURIComponent(id)).join(',')
+      const userRows = await fetchWithServiceRole<{ organization_id: string; email?: string; name?: string; auth_user_id: string; role?: string }[]>(
+        `${url}/rest/v1/users?organization_id=in.(${inFilter})&select=organization_id,email,name,auth_user_id,role&order=created_at.asc`
+      )
+      for (const u of Array.isArray(userRows) ? userRows : []) {
+        const existing = orgOwnerFallback.get(u.organization_id)
+        if (!existing || u.role === 'owner') {
+          orgOwnerFallback.set(u.organization_id, {
+            email: u.email ?? 'N/A',
+            name: u.name ?? 'Unknown',
+            auth_user_id: u.auth_user_id,
+          })
+        }
+      }
+    }
+
     const clients = subscriptions.map((sub: Record<string, unknown>) => {
       const org = orgMap.get(sub.organization_id as string)
       const ownerId = org?.owner_id
-      const owner = ownerId ? ownerMap.get(ownerId) : null
+      const fallback = orgOwnerFallback.get(sub.organization_id as string)
+      const owner = (ownerId ? ownerMap.get(ownerId) : null) ??
+        (fallback ? { email: fallback.email, name: fallback.name } : null)
+      const ownerAuthId = ownerId ?? fallback?.auth_user_id ?? null
       const startDate = sub.start_date as string
       const nextDue = sub.next_payment_due as string
       const daysRunning = Math.floor(
@@ -122,6 +144,7 @@ export async function GET(request: Request) {
         restaurant_name: org?.name ?? 'Unknown',
         owner_email: owner?.email ?? 'N/A',
         owner_name: owner?.name ?? 'Unknown',
+        owner_auth_id: ownerAuthId,
         plan_name: sub.plan_name,
         monthly_fee: sub.monthly_fee,
         start_date: sub.start_date,
