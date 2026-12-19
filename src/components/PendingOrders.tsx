@@ -13,6 +13,7 @@ interface PendingOrder {
   customer_name: string | null
   customer_phone: string | null
   total: number
+  status: string
   created_at: string
 }
 
@@ -26,9 +27,9 @@ export default function PendingOrders() {
     await ensureSession()
     const { data } = await supabase
       .from('orders')
-      .select('id, order_number, channel, order_type, customer_name, customer_phone, total, created_at')
+      .select('id, order_number, channel, order_type, customer_name, customer_phone, total, status, created_at')
       .eq('organization_id', orgId)
-      .eq('status', 'pending')
+      .in('status', ['pending', 'ready', 'served'])
       .order('created_at', { ascending: false })
       .limit(30)
     setPending((data ?? []) as PendingOrder[])
@@ -44,7 +45,7 @@ export default function PendingOrders() {
     <div className="bg-white rounded-2xl border-2 border-amber-300 shadow-sm p-4 mb-4">
       <div className="flex items-center justify-between mb-3">
         <h2 className="font-black text-slate-900 text-lg">
-          🔔 নতুন Order — Pending
+          🔔 নতুন Order — Pending / Ready
           <span className="ml-2 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-sm">{pending.length}</span>
         </h2>
         <button type="button" onClick={load} className="text-sm font-bold text-slate-500">🔄 Refresh</button>
@@ -67,6 +68,9 @@ export default function PendingOrders() {
                   {' · '}{new Date(order.created_at).toLocaleTimeString('en-BD', { hour: 'numeric', minute: '2-digit' })}
                 </div>
               </div>
+              <span className={`px-2 py-1 rounded-full text-xs font-black ${order.status === 'ready' ? 'bg-emerald-600 text-white' : order.status === 'served' ? 'bg-slate-200 text-slate-700' : 'bg-amber-200 text-amber-900'}`}>
+                {order.status === 'ready' ? '✅ Ready' : order.status === 'served' ? '🍽️ Served' : '⏳ Pending'}
+              </span>
               <div className="font-black text-emerald-700">৳{Number(order.total).toLocaleString()}</div>
               <Link href="/kitchen" className="px-3 py-2 rounded-lg bg-slate-900 text-white text-sm font-black">
                 Kitchen →

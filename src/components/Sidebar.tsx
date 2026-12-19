@@ -28,7 +28,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         .from('orders')
         .select('id', { count: 'exact', head: true })
         .eq('organization_id', orgId)
-        .eq('status', 'pending')
+        .in('status', ['pending', 'ready'])
       if (!cancelled) setPendingCount(count ?? 0)
     }
     void load()
