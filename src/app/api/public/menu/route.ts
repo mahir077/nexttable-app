@@ -25,6 +25,7 @@ export async function GET(request: Request) {
       slug: org.slug,
       address: org.address,
       phone: org.phone,
+      delivery_charge: Number(org.delivery_charge ?? 0),
     },
     categories: categories ?? [],
     items: items ?? [],

@@ -17,7 +17,7 @@ interface Category { id: string; name: string }
 export default function StorefrontPage() {
   const params = useParams()
   const slug = String(params.slug ?? '')
-  const [restaurant, setRestaurant] = useState<{ name: string; address?: string; phone?: string } | null>(null)
+  const [restaurant, setRestaurant] = useState<{ name: string; address?: string; phone?: string; delivery_charge?: number } | null>(null)
   const [categories, setCategories] = useState<Category[]>([])
   const [items, setItems] = useState<Item[]>([])
   const [cart, setCart] = useState<Record<string, number>>({})
@@ -69,12 +69,14 @@ export default function StorefrontPage() {
           customerPhone: form.phone,
           address: form.address,
           note: form.note,
+          orderKey: sessionStorage.getItem('nt-order-key') ?? (() => { const k = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('nt-order-key', k); return k })(),
           items: Object.entries(cart).map(([menu_item_id, quantity]) => ({ menu_item_id, quantity })),
         }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? 'Order failed')
       setDone(data)
+      sessionStorage.removeItem('nt-order-key')
       setCart({})
       setShowCheckout(false)
     } catch (err) {
@@ -223,8 +225,14 @@ export default function StorefrontPage() {
                   <span>৳{(Number(i.price) * cart[i.id]).toLocaleString()}</span>
                 </div>
               ))}
+              {(restaurant.delivery_charge ?? 0) > 0 && (
+                <div className="flex justify-between font-bold text-slate-700">
+                  <span>🛵 Delivery charge</span>
+                  <span>৳{Number(restaurant.delivery_charge).toLocaleString()}</span>
+                </div>
+              )}
               <div className="border-t-2 border-dashed pt-2 flex justify-between font-black text-lg text-emerald-700">
-                <span>মোট</span><span>৳{cartTotal.toLocaleString()}</span>
+                <span>মোট</span><span>৳{(cartTotal + Number(restaurant.delivery_charge ?? 0)).toLocaleString()}</span>
               </div>
             </div>
 

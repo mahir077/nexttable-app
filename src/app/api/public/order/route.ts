@@ -10,6 +10,7 @@ export async function POST(request: Request) {
     customerPhone?: string
     address?: string
     note?: string
+    orderKey?: string
     items?: Array<{ menu_item_id: string; quantity: number }>
   }
 
@@ -47,7 +48,21 @@ export async function POST(request: Request) {
     return { menu_item_id: item.id, item_name: item.name, quantity: qty, unit_price: Number(item.price), item_price: Number(item.price) }
   })
 
-  const orderNumber = `WEB-${Date.now()}`
+  // Idempotency (NextConnect order-key pattern): same key = same order
+  const orderNumber = body.orderKey && /^[A-Za-z0-9-]{8,64}$/.test(body.orderKey)
+    ? `WEB-${body.orderKey}`
+    : `WEB-${Date.now()}`
+  const { data: existing } = await supabase
+    .from('orders')
+    .select('order_number, total')
+    .eq('organization_id', org.id)
+    .eq('channel', 'website')
+    .eq('external_order_id', orderNumber)
+    .maybeSingle()
+  if (existing) {
+    return NextResponse.json({ success: true, order_number: existing.order_number, total: Number(existing.total), duplicate: true })
+  }
+  const deliveryCharge = Number(org.delivery_charge ?? 0)
   const { data: order, error: orderError } = await supabase
     .from('orders')
     .insert({
@@ -60,7 +75,8 @@ export async function POST(request: Request) {
       customer_phone: body.customerPhone,
       notes: [body.address ? `ঠিকানা: ${body.address}` : '', body.note ?? ''].filter(Boolean).join(' | ') || null,
       subtotal: total,
-      total,
+      delivery_charge: deliveryCharge,
+      total: total + deliveryCharge,
       status: 'pending',
     })
     .select('id, order_number')
@@ -78,5 +94,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: itemsError.message }, { status: 500 })
   }
 
-  return NextResponse.json({ success: true, order_number: order.order_number, total })
+  return NextResponse.json({ success: true, order_number: order.order_number, total: total + deliveryCharge, delivery_charge: deliveryCharge })
 }

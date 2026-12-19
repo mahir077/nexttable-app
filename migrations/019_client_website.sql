@@ -24,3 +24,9 @@ FROM (
 WHERE o.id = sub.id AND (o.slug IS NULL OR o.slug = '');
 
 CREATE UNIQUE INDEX IF NOT EXISTS organizations_slug_unique ON organizations (slug);
+
+-- NextConnect-style safeguards (from NextSuite analysis):
+-- delivery charge per restaurant; orders stay pending until the
+-- restaurant confirms (auto_confirm OFF), prices server-side.
+ALTER TABLE organizations ADD COLUMN IF NOT EXISTS delivery_charge NUMERIC(10,2) NOT NULL DEFAULT 0;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_charge NUMERIC(10,2) NOT NULL DEFAULT 0;

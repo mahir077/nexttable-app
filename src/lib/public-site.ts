@@ -13,7 +13,7 @@ export async function orgBySlug(slug: string) {
   const supabase = serviceClient()
   const { data } = await supabase
     .from('organizations')
-    .select('id, name, display_name, slug, website_enabled, address, phone')
+    .select('id, name, display_name, slug, website_enabled, address, phone, delivery_charge')
     .eq('slug', slug)
     .maybeSingle()
   return data
