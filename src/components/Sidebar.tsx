@@ -16,20 +16,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
   const { user, role, organization, organizations, switchOrganization, signOut } = useAuth()
   const [showOrgSwitcher, setShowOrgSwitcher] = useState(false)
   const [savedRestaurantName, setSavedRestaurantName] = useState('')
-  const [isSuperAdmin, setIsSuperAdmin] = useState(false)
 
-  useEffect(() => {
-    if (!user) return
-    import('@/lib/supabase-client').then(async ({ supabase }) => {
-      const { data: { session } } = await supabase.auth.getSession()
-      return fetch('/api/check-admin', {
-        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
-      })
-    })
-      .then(r => r.json())
-      .then(d => setIsSuperAdmin(Boolean(d?.isAdmin ?? d?.isSuperAdmin ?? d?.admin)))
-      .catch(() => setIsSuperAdmin(false))
-  }, [user])
 
   useEffect(() => {
     try {
