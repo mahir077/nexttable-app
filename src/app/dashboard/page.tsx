@@ -178,7 +178,7 @@ export default function DashboardPage() {
     const timeout = (ms: number) => new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
     async function loadFloors() {
       try {
-        const floorsData = await Promise.race([getFloors(orgId!), timeout(25000)])
+        const floorsData = await Promise.race([getFloors((orgId ?? '')), timeout(25000)])
         setFloors(floorsData)
         if (floorsData.length > 0) {
           setSelectedFloor(floorsData[0])
@@ -340,18 +340,18 @@ export default function DashboardPage() {
       // Move items into the primary bill, then remove the emptied bills.
       const { error: moveErr } = await supabase.from('order_items')
         .update({ order_id: tokenPrimaryId })
-        .eq('organization_id', orgId!)
+        .eq('organization_id', (orgId ?? ''))
         .in('order_id', others)
       if (moveErr) throw moveErr
       const { data: items } = await supabase.from('order_items')
-        .select('quantity, unit_price').eq('organization_id', orgId!).eq('order_id', tokenPrimaryId)
+        .select('quantity, unit_price').eq('organization_id', (orgId ?? '')).eq('order_id', tokenPrimaryId)
       const newTotal = (items ?? []).reduce((sum, i) => sum + (i.quantity || 0) * (i.unit_price || 0), 0)
       const { error: totErr } = await supabase.from('orders')
         .update({ subtotal: newTotal, total: newTotal, updated_at: new Date().toISOString() })
-        .eq('id', tokenPrimaryId).eq('organization_id', orgId!)
+        .eq('id', tokenPrimaryId).eq('organization_id', (orgId ?? ''))
       if (totErr) throw totErr
       const { error: delErr } = await supabase.from('orders')
-        .delete().eq('organization_id', orgId!).in('id', others)
+        .delete().eq('organization_id', (orgId ?? '')).in('id', others)
       if (delErr) throw delErr
       setShowMergeTokenModal(false)
       showToast('Bills merged into one token.', 'success')
@@ -398,7 +398,7 @@ export default function DashboardPage() {
     setMergeLoading(true)
     try {
       const otherIds = selected.filter(id => id !== mergePrimaryId)
-      const { data: ordersToMove } = await fetchOrdersForTablesMerge(orgId!, otherIds, [
+      const { data: ordersToMove } = await fetchOrdersForTablesMerge((orgId ?? ''), otherIds, [
         'pending',
         'preparing',
         'ready',
@@ -406,16 +406,16 @@ export default function DashboardPage() {
       ])
       if (ordersToMove && ordersToMove.length > 0) {
         await moveOrdersToTable(
-          orgId!,
+          (orgId ?? ''),
           ordersToMove.map(o => o.id),
           mergePrimaryId,
           new Date().toISOString(),
         )
       }
-      await setTablesAvailable(orgId!, otherIds)
+      await setTablesAvailable((orgId ?? ''), otherIds)
       setShowMergeModal(false)
       if (selectedFloor && orgId) {
-        const tablesData = await getTablesByFloor(selectedFloor.id, orgId!)
+        const tablesData = await getTablesByFloor(selectedFloor.id, (orgId ?? ''))
         setTables(tablesData)
       }
       showToast('Tables merged. All orders are now on the primary table.', 'success')
@@ -435,8 +435,8 @@ export default function DashboardPage() {
     setChangeNewTableId('')
     try {
       const [ordersRes, tablesRes] = await Promise.all([
-        fetchActiveDineInOrders(orgId!),
-        getAllTables(orgId!),
+        fetchActiveDineInOrders((orgId ?? '')),
+        getAllTables((orgId ?? '')),
       ])
       const tablesList = tablesRes || []
       setActiveDineInOrders((ordersRes.data as unknown as Order[]) || [])
@@ -462,9 +462,9 @@ export default function DashboardPage() {
     }
     setChangeLoading(true)
     try {
-      await updateOrderTable(orgId!, changeOrderId, changeNewTableId, new Date().toISOString())
-      await updateTableStatus(orgId!, oldTableId, 'available')
-      await updateTableStatus(orgId!, changeNewTableId, 'occupied')
+      await updateOrderTable((orgId ?? ''), changeOrderId, changeNewTableId, new Date().toISOString())
+      await updateTableStatus((orgId ?? ''), oldTableId, 'available')
+      await updateTableStatus((orgId ?? ''), changeNewTableId, 'occupied')
       setShowChangeModal(false)
       if (selectedFloor && orgId) {
         const tablesData = await getTablesByFloor(selectedFloor.id, orgId)

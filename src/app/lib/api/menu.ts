@@ -33,7 +33,6 @@ export interface CartItem extends MenuItem {
 
 // Fetch categories (optionally scoped to organization). Columns: id, organization_id, name, display_order, is_active, created_at, updated_at, deleted_at
 export async function getCategories(organizationId?: string | null): Promise<Category[]> {
-  console.log('[getCategories] organizationId:', organizationId)
   let query = supabase
     .from('categories')
     .select('id, organization_id, name, display_order, is_active, created_at, updated_at, deleted_at')
@@ -68,7 +67,6 @@ export async function getMenuItemsByCategory(categoryId: string, organizationId:
 
 // Fetch all menu items (organizationId required for multi-tenant)
 export async function getAllMenuItems(organizationId: string): Promise<MenuItem[]> {
-  console.log('[getAllMenuItems] organizationId:', organizationId)
   const { data, error } = await supabase
     .from('menu_items')
     .select(`

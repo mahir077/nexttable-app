@@ -26,7 +26,6 @@ export async function POST(request: Request) {
 
     const { data: { user }, error: userError } = await supabase.auth.getUser()
 
-    console.log('🔍 Admin API - Current user:', user?.email)
 
     if (userError || !user) {
       console.error('❌ No user authenticated')
@@ -44,10 +43,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Not authorized - super admin only' }, { status: 403 })
     }
 
-    console.log('✅ Super admin verified')
 
     const body = await request.json()
-    console.log('📋 Request data:', { ...body, tempPassword: '***' })
 
     const { restaurantName, ownerName, ownerEmail, ownerPhone, tempPassword, address } = body
 
@@ -63,7 +60,6 @@ export async function POST(request: Request) {
       )
     }
 
-    console.log('✅ Service role key found')
 
     const supabaseAdmin = createClient(
       requireEnv('NEXT_PUBLIC_SUPABASE_URL'),
@@ -76,7 +72,6 @@ export async function POST(request: Request) {
       }
     )
 
-    console.log('🔧 Creating user...')
 
     const { data: newUser, error: createError } = await supabaseAdmin.auth.admin.createUser({
       email: ownerEmail,
@@ -96,12 +91,10 @@ export async function POST(request: Request) {
       )
     }
 
-    console.log('✅ User created:', newUser.user.email)
 
     const slug =
       restaurantName.toLowerCase().replace(/[^a-z0-9]/g, '-') + '-' + Date.now()
 
-    console.log('🔧 Creating organization...')
 
     const orgPayload: Record<string, unknown> = {
       name: restaurantName,
@@ -124,9 +117,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: orgError.message }, { status: 400 })
     }
 
-    console.log('✅ Organization created:', org.name)
 
-    console.log('🔧 Creating users row (required for verify-user / client login)...')
 
     const { data: userRow, error: userInsertError } = await supabaseAdmin
       .from('users')
@@ -151,9 +142,7 @@ export async function POST(request: Request) {
       )
     }
 
-    console.log('✅ Users row created')
 
-    console.log('🔧 Linking user to organization...')
 
     const { error: linkError } = await supabaseAdmin
       .from('user_organizations')
@@ -171,9 +160,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: linkError.message }, { status: 400 })
     }
 
-    console.log('✅ User linked to organization')
 
-    console.log('🔧 Creating default categories...')
 
     const defaultCategories = ['Main Course', 'Appetizers', 'Drinks', 'Desserts', 'Sides']
     const categoryInserts = defaultCategories.map((name, i) => ({
@@ -187,7 +174,6 @@ export async function POST(request: Request) {
     if (catError) {
       console.warn('⚠️ Default categories warning:', catError.message)
     } else {
-      console.log('✅ Default categories created')
     }
 
     const nextDue = new Date()
@@ -204,7 +190,6 @@ export async function POST(request: Request) {
     if (subError) {
       console.warn('⚠️ client_subscriptions insert skipped (table may not exist yet):', subError.message)
     } else {
-      console.log('✅ Client subscription record created')
     }
 
     // Seed default restaurant_settings so Settings page shows restaurant name (not empty)
@@ -223,7 +208,6 @@ export async function POST(request: Request) {
     if (rsError) {
       console.warn('⚠️ restaurant_settings seed skipped:', rsError.message)
     } else {
-      console.log('✅ Default restaurant_settings created')
     }
 
     // Seed one floor + 5 tables so Dashboard shows tables (not loading forever)
@@ -240,7 +224,6 @@ export async function POST(request: Request) {
     if (floorError) {
       console.warn('⚠️ Default floor skipped:', floorError.message)
     } else if (floorRow?.id) {
-      console.log('✅ Default floor created')
       const tableInserts = [1, 2, 3, 4, 5].map((n) => ({
         organization_id: org.id,
         floor_id: floorRow.id,
@@ -253,11 +236,9 @@ export async function POST(request: Request) {
       if (tablesError) {
         console.warn('⚠️ Default tables skipped:', tablesError.message)
       } else {
-        console.log('✅ Default tables (5) created')
       }
     }
 
-    console.log('🎉 CLIENT ACCOUNT CREATED SUCCESSFULLY!')
 
     return NextResponse.json({
       success: true,

@@ -171,7 +171,6 @@ export default function SettingsPage() {
     if (!effectiveOrgId) return
     if (signal?.aborted) return
     const sessionResult = await ensureSession()
-    console.log('session result', sessionResult)
     const timeout = (ms: number) => new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
     try {
       let orgData: { id: string; name: string; display_name?: string | null } | null = null
@@ -190,7 +189,6 @@ export default function SettingsPage() {
           name: (orgResp.display_name || orgResp.name) ?? prev.name
         }))
       }
-      console.log('orgData result', orgData, orgError)
 
       if (signal?.aborted) return
       const { data: settingsData, error: settingsError } = await Promise.race([
@@ -199,7 +197,6 @@ export default function SettingsPage() {
       ]) as Awaited<ReturnType<typeof fetchRestaurantSettingsForOrg>>
 
       if (signal?.aborted) return
-      console.log('settingsData result', settingsData, settingsError)
 
       if (settingsData && !settingsError) {
         setRestaurantSettingsId(settingsData.id)
@@ -209,14 +206,9 @@ export default function SettingsPage() {
           phone: (settingsData.phone as string) ?? '',
           email: (settingsData.email as string) ?? ''
         }
-        console.log('restaurantInfo being set', restaurantInfoToSet)
         setRestaurantInfo(restaurantInfoToSet)
       } else {
         // No restaurant_settings row: form only from org (name) and empty for rest — never from localStorage/cache
-        console.log('restaurantInfo being set (fallback)', {
-          nameFromOrg: (orgData?.display_name || orgData?.name) ?? null,
-          addressPhoneEmail: 'empty (DB only)'
-        })
         setRestaurantInfo({
           name: (orgData?.display_name || orgData?.name) ?? '',
           address: '',

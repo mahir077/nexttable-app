@@ -22,7 +22,6 @@ export interface Table {
 // Fetch floors (organizationId required for multi-tenant security)
 export async function getFloors(organizationId: string): Promise<Floor[]> {
   if (typeof window !== 'undefined') {
-    console.log('[getFloors] start', { organizationId })
   }
   const { data, error } = await supabase
     .from('floors')
@@ -31,7 +30,6 @@ export async function getFloors(organizationId: string): Promise<Floor[]> {
     .eq('is_active', true)
     .order('display_order')
   if (typeof window !== 'undefined') {
-    console.log('[getFloors] done', { count: data?.length ?? 0, error: error?.message ?? null })
   }
   if (error) throw error
   return data || []

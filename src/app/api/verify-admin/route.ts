@@ -71,14 +71,12 @@ async function runVerify(request: NextRequest) {
     }
 
     const userId = await getAuthUserId(request)
-    console.log('[verify-admin] getAuthUserId() returned:', userId ?? 'null')
 
     if (!userId) {
       return NextResponse.json({ isAdmin: false }, { status: 401 })
     }
 
     const restUrl = `${url}/rest/v1/super_admins?auth_user_id=eq.${encodeURIComponent(userId)}&select=id,is_active`
-    console.log('[verify-admin] REST API URL:', restUrl)
 
     const res = await fetch(restUrl, {
       headers: {
@@ -88,7 +86,6 @@ async function runVerify(request: NextRequest) {
       },
     })
     const data = await res.json().catch(() => [])
-    console.log('[verify-admin] REST response status:', res.status, 'raw response:', JSON.stringify(data))
 
     const isAdmin = Array.isArray(data) && data.length > 0 && (data[0] as { is_active?: boolean }).is_active !== false
 

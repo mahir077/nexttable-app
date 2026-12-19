@@ -112,7 +112,6 @@ function AdminLoginInner() {
 
       const accessToken = data?.session?.access_token
       const verifyUrl = typeof window !== 'undefined' ? `${window.location.origin}/api/verify-admin` : '/api/verify-admin'
-      console.log('[admin/login] Calling verify-admin:', verifyUrl)
       let verifyRes: Response
       try {
         verifyRes = await fetch(verifyUrl, {

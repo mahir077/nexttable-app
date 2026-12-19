@@ -126,7 +126,7 @@ function POSContent() {
     if (!orgId) return
     const cachedFloors = cacheGet<Floor[]>(`floors.${orgId}`)
     if (cachedFloors) setFloors(cachedFloors)
-    getFloors(orgId!).then(data => { setFloors(data); cacheSet(`floors.${orgId}`, data) })
+    getFloors((orgId ?? '')).then(data => { setFloors(data); cacheSet(`floors.${orgId}`, data) })
       .catch(() => { const c = cacheGet<Floor[]>(`floors.${orgId}`); if (c) setFloors(c) })
   }, [orgId])
   useEffect(() => {
@@ -523,7 +523,7 @@ function POSContent() {
     const orderNumber = `ORD-${Date.now()}`
     try {
       if (orderType === 'dine-in' && selectedTable) {
-        const { data: tableCheck } = await getTableStatus(orgId!, selectedTable)
+        const { data: tableCheck } = await getTableStatus((orgId ?? ''), selectedTable)
 
         if (tableCheck && tableCheck.status !== 'available') {
           showToast('This table is no longer available! Please select another table.', 'error')
