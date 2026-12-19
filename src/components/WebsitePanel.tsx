@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { supabase, ensureSession } from '@/lib/supabase-client'
 import { useAuth } from '@/contexts/AuthContext'
-import useToast from '@/components/Toast'
+import { useToast } from '@/hooks/useToast'
 
 export default function WebsitePanel() {
   const { organization } = useAuth()
