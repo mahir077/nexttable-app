@@ -77,7 +77,7 @@ export async function POST(request: Request) {
     .insert({
       organization_id: org.id,
       order_number: orderNumber,
-      order_type: 'online',
+      order_type: 'takeaway',
       channel: 'website',
       external_order_id: orderNumber,
       customer_name: body.customerName,
