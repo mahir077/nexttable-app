@@ -30,7 +30,7 @@ export default function StorefrontPage() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    fetch(`/api/public/menu?slug=${encodeURIComponent(slug)}`)
+    fetch(`${window.location.hostname.endsWith('nexttable.netlify.app') ? '' : 'https://nexttable.netlify.app'}/api/public/menu?slug=${encodeURIComponent(slug)}`)
       .then(async r => {
         const data = await r.json()
         if (!r.ok) { setNotFound(true); return }
@@ -60,7 +60,7 @@ export default function StorefrontPage() {
     setPlacing(true)
     setError('')
     try {
-      const res = await fetch('/api/public/order', {
+      const res = await fetch(`${window.location.hostname.endsWith('nexttable.netlify.app') ? '' : 'https://nexttable.netlify.app'}/api/public/order`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

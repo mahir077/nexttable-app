@@ -1,4 +1,13 @@
 import { NextResponse } from 'next/server'
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+}
+export async function OPTIONS() {
+  return new NextResponse(null, { headers: CORS })
+}
 import { serviceClient, orgBySlug } from '@/lib/public-site'
 
 export async function GET(request: Request) {
@@ -29,5 +38,5 @@ export async function GET(request: Request) {
     },
     categories: categories ?? [],
     items: items ?? [],
-  })
+  }, { headers: CORS })
 }

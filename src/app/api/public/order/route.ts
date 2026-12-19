@@ -1,4 +1,13 @@
 import { NextResponse } from 'next/server'
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+}
+export async function OPTIONS() {
+  return new NextResponse(null, { headers: CORS })
+}
 import { serviceClient, orgBySlug } from '@/lib/public-site'
 
 // Public website order intake. Prices are ALWAYS read server-side
@@ -94,5 +103,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: itemsError.message }, { status: 500 })
   }
 
-  return NextResponse.json({ success: true, order_number: order.order_number, total: total + deliveryCharge, delivery_charge: deliveryCharge })
+  return NextResponse.json({ success: true, order_number: order.order_number, total: total + deliveryCharge, delivery_charge: deliveryCharge }, { headers: CORS })
 }
