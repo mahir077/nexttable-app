@@ -257,7 +257,7 @@ export default function StorefrontPage() {
                 disabled={placing || !form.name.trim() || !form.phone.trim()}
                 className="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-black text-lg shadow-lg disabled:opacity-50"
               >
-                {placing ? 'Order হচ্ছে…' : `✅ Order Confirm · ৳${cartTotal.toLocaleString()}`}
+                {placing ? 'Order হচ্ছে…' : `✅ Order Confirm · ৳${(cartTotal + Number(restaurant.delivery_charge ?? 0)).toLocaleString()}`}
               </button>
             </div>
           </div>
