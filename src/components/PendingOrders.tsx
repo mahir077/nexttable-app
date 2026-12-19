@@ -58,7 +58,7 @@ export default function PendingOrders() {
           {pending.map(order => (
             <div key={order.id} className="flex flex-wrap items-center gap-3 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5">
               <span className={`px-2 py-1 rounded-full text-xs font-black ${order.channel === 'website' ? 'bg-sky-100 text-sky-700' : 'bg-emerald-100 text-emerald-700'}`}>
-                {order.channel === 'website' ? '🌐 Website' : '🧾 POS'}
+                {order.channel === 'website' ? '🌐 Website' : '🧾 POS'}{order.order_type === 'takeaway' ? ' · 🥡 Takeaway' : order.order_type === 'dine-in' ? ' · 🍽️ Dine-in' : ''}
               </span>
               <div className="flex-1 min-w-[140px]">
                 <div className="font-black text-slate-900 text-sm">{order.order_number}</div>
