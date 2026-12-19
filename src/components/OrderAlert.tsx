@@ -17,6 +17,17 @@ interface NewOrder {
 // Browsers only allow sound after a user gesture, so we unlock
 // the AudioContext on the first click/tap anywhere.
 function playBell(ctxRef: React.MutableRefObject<AudioContext | null>) {
+  // Real audio file first (reliable on mobile), WebAudio as backup
+  try {
+    const audio = new Audio('/bell.wav')
+    audio.volume = 1
+    void audio.play().catch(() => playBellWebAudio(ctxRef))
+    return
+  } catch { /* fall through */ }
+  playBellWebAudio(ctxRef)
+}
+
+function playBellWebAudio(ctxRef: React.MutableRefObject<AudioContext | null>) {
   try {
     if (!ctxRef.current) {
       const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
