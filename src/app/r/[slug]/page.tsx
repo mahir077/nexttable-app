@@ -16,7 +16,7 @@ interface Category { id: string; name: string }
 
 export default function StorefrontPage() {
   const params = useParams()
-  const slug = String(params.slug ?? '')
+  const slug = String(params.slug ?? '') || 'golden-restaurant'
   const [restaurant, setRestaurant] = useState<{ name: string; address?: string; phone?: string; delivery_charge?: number } | null>(null)
   const [categories, setCategories] = useState<Category[]>([])
   const [items, setItems] = useState<Item[]>([])
