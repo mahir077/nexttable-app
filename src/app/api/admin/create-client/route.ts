@@ -24,7 +24,10 @@ export async function POST(request: Request) {
       }
     )
 
-    const { data: { user }, error: userError } = await supabase.auth.getUser()
+    const token = request.headers.get('Authorization')?.replace('Bearer ', '')
+    const { data: { user }, error: userError } = token
+      ? await supabase.auth.getUser(token)
+      : await supabase.auth.getUser()
 
 
     if (userError || !user) {
@@ -32,7 +35,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { data: adminData, error: adminError } = await supabase
+    const adminCheck = createClient(
+      requireEnv('NEXT_PUBLIC_SUPABASE_URL'),
+      requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
+      { auth: { autoRefreshToken: false, persistSession: false } }
+    )
+    const { data: adminData, error: adminError } = await adminCheck
       .from('super_admins')
       .select('id')
       .eq('auth_user_id', user.id)
@@ -46,7 +54,7 @@ export async function POST(request: Request) {
 
     const body = await request.json()
 
-    const { restaurantName, ownerName, ownerEmail, ownerPhone, tempPassword, address } = body
+    const { restaurantName, ownerName, ownerEmail, ownerPhone, tempPassword, address, planName, monthlyFee } = body
 
     if (!restaurantName || !ownerEmail || !tempPassword) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
@@ -180,8 +188,8 @@ export async function POST(request: Request) {
     nextDue.setMonth(nextDue.getMonth() + 1)
     const { error: subError } = await supabaseAdmin.from('client_subscriptions').insert({
       organization_id: org.id,
-      plan_name: 'Starter',
-      monthly_fee: 0,
+      plan_name: planName || 'Starter',
+      monthly_fee: Number(monthlyFee) || 0,
       start_date: new Date().toISOString().split('T')[0],
       next_payment_due: nextDue.toISOString().split('T')[0],
       payment_status: 'unpaid',

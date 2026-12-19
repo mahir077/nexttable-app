@@ -18,7 +18,9 @@ export default function CreateClientPage() {
     ownerEmail: '',
     ownerPhone: '',
     tempPassword: '',
-    address: ''
+    address: '',
+    planName: 'Starter',
+    monthlyFee: ''
   })
 
   const checkSuperAdmin = async () => {
@@ -87,7 +89,9 @@ export default function CreateClientPage() {
           ownerEmail: formData.ownerEmail,
           ownerPhone: formData.ownerPhone,
           tempPassword: formData.tempPassword,
-          address: formData.address
+          address: formData.address,
+          planName: formData.planName,
+          monthlyFee: Number(formData.monthlyFee) || 0
         })
       })
 
@@ -124,7 +128,9 @@ Login URL: ${data.credentials.loginUrl}
         ownerEmail: '',
         ownerPhone: '',
         tempPassword: '',
-        address: ''
+        address: '',
+        planName: 'Starter',
+        monthlyFee: ''
       })
     } catch (err: unknown) {
       console.error('❌ Client creation error:', err)
@@ -146,12 +152,12 @@ Login URL: ${data.credentials.loginUrl}
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6">
+    <div className="min-h-screen bg-gradient-to-b from-violet-50 via-white to-slate-50 p-4 lg:p-8">
       <div className="max-w-2xl mx-auto">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-4xl font-black text-slate-900">🔐 Create Client Account</h1>
-            <p className="text-slate-600">Add a new restaurant to NextTable</p>
+            <h1 className="text-3xl lg:text-4xl font-black text-slate-900">➕ নতুন Client বানাও</h1>
+            <p className="text-slate-600 font-semibold">নতুন restaurant NextTable-এ যোগ করো — login, menu, table সব তৈরি হয়ে যাবে</p>
           </div>
           <Link href="/admin/dashboard" className="text-sm text-slate-500 hover:text-slate-700 font-medium">
             🎛️ Mother Panel →
@@ -192,7 +198,7 @@ Login URL: ${data.credentials.loginUrl}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="bg-white rounded-xl border-2 p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="bg-white rounded-3xl border-2 border-violet-100 shadow-sm p-6 space-y-4">
           <div>
             <label className="block text-sm font-bold mb-2">Restaurant Name *</label>
             <input
@@ -274,10 +280,36 @@ Login URL: ${data.credentials.loginUrl}
             />
           </div>
 
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-bold mb-2">Plan</label>
+              <select
+                value={formData.planName}
+                onChange={(e) => setFormData({ ...formData, planName: e.target.value })}
+                className="w-full px-4 py-3 border-2 rounded-lg border-slate-200 text-slate-900 font-bold bg-white"
+              >
+                {['Trial', 'Starter', 'Classic', 'Gold', 'Signature', 'Infinite'].map(p => (
+                  <option key={p} value={p}>{p}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-bold mb-2">মাসিক ফি (৳)</label>
+              <input
+                type="number"
+                min="0"
+                value={formData.monthlyFee}
+                onChange={(e) => setFormData({ ...formData, monthlyFee: e.target.value })}
+                className="w-full px-4 py-3 border-2 rounded-lg border-slate-200 text-slate-900 font-bold"
+                placeholder="1000"
+              />
+            </div>
+          </div>
+
           <button
             type="submit"
             disabled={loading}
-            className="w-full px-6 py-4 bg-emerald-500 text-white rounded-lg font-bold text-lg hover:bg-emerald-600 disabled:bg-slate-300 disabled:cursor-not-allowed"
+            className="w-full px-6 py-4 bg-gradient-to-r from-violet-600 to-purple-500 text-white rounded-2xl font-black text-lg shadow-lg disabled:opacity-50"
           >
             {loading ? 'Creating Account...' : '✅ Create Client Account'}
           </button>

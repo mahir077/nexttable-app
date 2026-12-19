@@ -32,18 +32,26 @@ export async function PATCH(
       }
     )
 
-    const { data: { user }, error: userError } = await supabase.auth.getUser()
+    const token = _request.headers.get('Authorization')?.replace('Bearer ', '')
+    const { data: { user }, error: userError } = token
+      ? await supabase.auth.getUser(token)
+      : await supabase.auth.getUser()
     if (userError || !user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { data: adminData, error: adminError } = await supabase
+    const adminCheck = createClient(
+      requireEnv('NEXT_PUBLIC_SUPABASE_URL'),
+      requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
+      { auth: { autoRefreshToken: false, persistSession: false } }
+    )
+    const { data: adminData } = await adminCheck
       .from('super_admins')
       .select('id')
       .eq('auth_user_id', user.id)
       .maybeSingle()
 
-    if (adminError || !adminData) {
+    if (!adminData) {
       return NextResponse.json({ error: 'Forbidden - super admin only' }, { status: 403 })
     }
 
@@ -57,6 +65,8 @@ export async function PATCH(
       last_payment_date?: string
       next_payment_due?: string
       notes?: string
+      plan_name?: string
+      monthly_fee?: number
     }
 
     const updates: Record<string, unknown> = {
@@ -67,6 +77,8 @@ export async function PATCH(
     if (body.last_payment_date != null) updates.last_payment_date = body.last_payment_date
     if (body.next_payment_due != null) updates.next_payment_due = body.next_payment_due
     if (body.notes !== undefined) updates.notes = body.notes
+    if (body.plan_name != null) updates.plan_name = body.plan_name
+    if (typeof body.monthly_fee === 'number' && body.monthly_fee >= 0) updates.monthly_fee = body.monthly_fee
 
     const supabaseAdmin = createClient(
       requireEnv('NEXT_PUBLIC_SUPABASE_URL'),

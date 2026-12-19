@@ -16,6 +16,20 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
   const { user, role, organization, organizations, switchOrganization, signOut } = useAuth()
   const [showOrgSwitcher, setShowOrgSwitcher] = useState(false)
   const [savedRestaurantName, setSavedRestaurantName] = useState('')
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false)
+
+  useEffect(() => {
+    if (!user) return
+    import('@/lib/supabase-client').then(async ({ supabase }) => {
+      const { data: { session } } = await supabase.auth.getSession()
+      return fetch('/api/check-admin', {
+        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
+      })
+    })
+      .then(r => r.json())
+      .then(d => setIsSuperAdmin(Boolean(d?.isAdmin ?? d?.isSuperAdmin ?? d?.admin)))
+      .catch(() => setIsSuperAdmin(false))
+  }, [user])
 
   useEffect(() => {
     try {
@@ -199,7 +213,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         />
       )}
       <div
-        className={`fixed lg:relative top-0 left-0 z-50 bg-gradient-to-b from-white to-neutral-100 text-neutral-900 h-screen border-r border-neutral-200 overflow-y-auto flex flex-col transition-all duration-300 ease-out lg:translate-x-0 ${
+        className={`fixed lg:relative top-0 left-0 z-50 bg-gradient-to-b from-white to-neutral-100 text-neutral-900 h-[100dvh] border-r border-neutral-200 overflow-hidden flex flex-col transition-all duration-300 ease-out lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         } ${isCollapsed ? 'w-20' : 'w-64'}`}
       >
@@ -251,7 +265,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </div>
 
         {/* Menu Items */}
-        <nav className="flex-1 py-2 px-2 space-y-0.5">
+        <nav className="flex-1 min-h-0 overflow-y-auto py-2 px-2 space-y-0.5">
           {menuItems.filter(item => !role || !item.roles || item.roles.includes(role)).map((item) => (
             <Link
               key={item.href}
@@ -274,7 +288,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </nav>
 
         {/* Org switcher + Logout - bottom */}
-        <div className="border-t border-neutral-200 p-3">
+        <div className="border-t border-neutral-200 p-3 shrink-0 bg-white/80">
           {user && (
             <>
               {!isCollapsed && organizations.length > 1 && (
@@ -317,6 +331,14 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
                 <div className="px-3 py-2 mb-2 text-xs text-neutral-500 truncate" title={user.email}>
                   {user.email}
                 </div>
+              )}
+              {isSuperAdmin && !isCollapsed && (
+                <Link
+                  href="/admin/dashboard"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 mb-2 rounded-lg bg-gradient-to-r from-violet-600 to-purple-500 text-white font-bold shadow-[0_8px_20px_rgba(124,58,237,0.35)]"
+                >
+                  👑 Super Admin Panel
+                </Link>
               )}
               <button
                 type="button"

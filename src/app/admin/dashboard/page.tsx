@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 
@@ -26,21 +26,9 @@ export default function SuperAdminDashboard() {
   const router = useRouter()
   const [loading, setLoading] = useState(true)
   const [clients, setClients] = useState<Client[]>([])
-  const [stats, setStats] = useState({
-    total: 0,
-    active: 0,
-    inactive: 0,
-    paid: 0,
-    unpaid: 0,
-    overdue: 0,
-  })
-
-  useEffect(() => {
-    const controller = new AbortController()
-    const signal = controller.signal
-    checkAdminAndLoadData(signal)
-    return () => controller.abort()
-  }, [])
+  const [search, setSearch] = useState('')
+  const [toast, setToast] = useState('')
+  const [error, setError] = useState('')
 
   const getSession = async () => {
     const { supabase } = await import('@/lib/supabase-client')
@@ -48,302 +36,262 @@ export default function SuperAdminDashboard() {
     return session
   }
 
-  const checkAdminAndLoadData = async (signal?: AbortSignal) => {
-    try {
-      const session = await getSession()
-      if (!session) {
-        router.push('/admin/login')
-        return
-      }
-
-      const response = await fetch('/api/check-admin', {
-        signal,
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`
-        }
-      })
-      const data = await response.json()
-
-      if (!data.isAdmin) {
-        router.push('/admin/login')
-        return
-      }
-
-      await loadClients(signal)
-    } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') return
-      router.push('/admin/login')
+  const authHeaders = async () => {
+    const session = await getSession()
+    return {
+      'Content-Type': 'application/json',
+      ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
     }
   }
 
-  const loadClients = async (signal?: AbortSignal) => {
-    setLoading(true)
-    try {
+  useEffect(() => {
+    ;(async () => {
       const session = await getSession()
-
-      const response = await fetch('/api/admin/clients', {
-        ...(signal && { signal }),
-        headers: {
-          ...(session?.access_token && { 'Authorization': `Bearer ${session.access_token}` })
-        }
+      if (!session) { router.push('/admin/login'); return }
+      const res = await fetch('/api/check-admin', {
+        headers: { Authorization: `Bearer ${session.access_token}` },
       })
-      const data = await response.json()
+      const data = await res.json().catch(() => ({}))
+      if (!data.isAdmin) { router.push('/admin/login'); return }
+      await loadClients()
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
-      if (!response.ok) {
-        throw new Error(data.error ?? 'Failed to load clients')
-      }
-
-      const list = data.clients ?? []
-      setClients(list)
-
-      setStats({
-        total: list.length,
-        active: list.filter((c: Client) => c.is_active).length,
-        inactive: list.filter((c: Client) => !c.is_active).length,
-        paid: list.filter((c: Client) => c.payment_status === 'paid').length,
-        unpaid: list.filter((c: Client) => c.payment_status === 'unpaid').length,
-        overdue: list.filter((c: Client) => c.payment_status === 'overdue').length,
-      })
-    } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') return
-      console.error('Error loading clients:', error)
+  const loadClients = async () => {
+    setLoading(true)
+    setError('')
+    try {
+      const res = await fetch('/api/admin/clients', { headers: await authHeaders() })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error ?? 'Failed to load clients')
+      setClients(data.clients ?? [])
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load clients')
       setClients([])
     } finally {
       setLoading(false)
     }
   }
 
-  const toggleActiveStatus = async (clientId: string, currentStatus: boolean) => {
+  const patch = async (id: string, body: Record<string, unknown>, okMsg: string) => {
     try {
-      const res = await fetch(`/api/admin/clients/${clientId}`, {
+      const res = await fetch(`/api/admin/clients/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ is_active: !currentStatus }),
+        headers: await authHeaders(),
+        body: JSON.stringify(body),
       })
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data.error ?? 'Update failed')
-      alert(currentStatus ? 'Client deactivated!' : 'Client activated!')
-      loadClients()
-    } catch (err: unknown) {
-      alert('Error: ' + (err instanceof Error ? err.message : 'Unknown'))
+      setToast(okMsg)
+      setTimeout(() => setToast(''), 3000)
+      await loadClients()
+    } catch (err) {
+      setToast('⚠️ ' + (err instanceof Error ? err.message : 'Update failed'))
+      setTimeout(() => setToast(''), 4000)
     }
   }
 
-  const markAsPaid = async (clientId: string) => {
-    try {
-      const today = new Date()
-      const nextDue = new Date(today)
-      nextDue.setMonth(nextDue.getMonth() + 1)
-
-      const res = await fetch(`/api/admin/clients/${clientId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          payment_status: 'paid',
-          last_payment_date: today.toISOString().split('T')[0],
-          next_payment_due: nextDue.toISOString().split('T')[0],
-        }),
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error ?? 'Update failed')
-      alert('Payment recorded successfully!')
-      loadClients()
-    } catch (err: unknown) {
-      alert('Error: ' + (err instanceof Error ? err.message : 'Unknown'))
-    }
+  const markPaid = (id: string) => {
+    const today = new Date()
+    const nextDue = new Date(today)
+    nextDue.setMonth(nextDue.getMonth() + 1)
+    patch(id, {
+      payment_status: 'paid',
+      last_payment_date: today.toISOString().split('T')[0],
+      next_payment_due: nextDue.toISOString().split('T')[0],
+    }, '💰 Payment recorded!')
   }
 
-  const updateNotes = async (clientId: string, notes: string) => {
-    try {
-      const res = await fetch(`/api/admin/clients/${clientId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ notes }),
-      })
-      if (!res.ok) {
-        const data = await res.json()
-        throw new Error(data.error ?? 'Update failed')
-      }
-      loadClients()
-    } catch (err: unknown) {
-      console.error('Error updating notes:', err)
-    }
-  }
+  const stats = useMemo(() => ({
+    total: clients.length,
+    active: clients.filter(c => c.is_active).length,
+    mrr: clients.filter(c => c.is_active).reduce((s, c) => s + Number(c.monthly_fee || 0), 0),
+    overdue: clients.filter(c => c.days_until_due < 0 && c.is_active).length,
+    dueSoon: clients.filter(c => c.days_until_due >= 0 && c.days_until_due <= 7 && c.is_active).length,
+  }), [clients])
+
+  const filtered = clients.filter(c =>
+    `${c.restaurant_name} ${c.owner_name} ${c.owner_email}`.toLowerCase().includes(search.toLowerCase())
+  )
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-500 mx-auto mb-4"></div>
-          <p>Loading dashboard...</p>
+      <div className="min-h-screen bg-gradient-to-br from-violet-950 via-purple-900 to-slate-900 flex items-center justify-center">
+        <div className="text-center text-white">
+          <div className="text-5xl mb-4 animate-bounce">👑</div>
+          <p className="font-bold">Super Admin Panel লোড হচ্ছে…</p>
         </div>
       </div>
     )
   }
 
+  const statCards = [
+    { label: 'মোট Client', value: stats.total, icon: '🏪', grad: 'from-violet-600 to-purple-500' },
+    { label: 'Active', value: stats.active, icon: '✅', grad: 'from-emerald-600 to-teal-500' },
+    { label: 'মাসিক আয় (MRR)', value: `৳${stats.mrr.toLocaleString()}`, icon: '💰', grad: 'from-sky-600 to-blue-500' },
+    { label: 'Overdue', value: stats.overdue, icon: '🚨', grad: 'from-rose-600 to-red-500' },
+    { label: '৭ দিনে Due', value: stats.dueSoon, icon: '⏰', grad: 'from-amber-500 to-orange-500' },
+  ]
+
   return (
-    <div className="min-h-screen bg-slate-50 p-6">
+    <div className="min-h-screen bg-gradient-to-b from-violet-50 via-white to-slate-50 p-4 lg:p-8">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-4xl font-black text-slate-900 mb-2">
-              🎛️ Super Admin Mother Panel
-            </h1>
-            <p className="text-slate-600">Manage all NextTable clients</p>
-          </div>
-          <Link href="/dashboard" className="text-sm text-slate-500 hover:text-slate-700">
-            ← Back to app
-          </Link>
-        </div>
-
-        {/* Stats Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-4 mb-8">
-          <div className="bg-white rounded-lg border-2 p-4">
-            <div className="text-2xl font-bold text-slate-900">{stats.total}</div>
-            <div className="text-sm text-slate-600">Total Clients</div>
-          </div>
-          <div className="bg-emerald-50 rounded-lg border-2 border-emerald-200 p-4">
-            <div className="text-2xl font-bold text-emerald-900">{stats.active}</div>
-            <div className="text-sm text-emerald-700">Active</div>
-          </div>
-          <div className="bg-red-50 rounded-lg border-2 border-red-200 p-4">
-            <div className="text-2xl font-bold text-red-900">{stats.inactive}</div>
-            <div className="text-sm text-red-700">Inactive</div>
-          </div>
-          <div className="bg-blue-50 rounded-lg border-2 border-blue-200 p-4">
-            <div className="text-2xl font-bold text-blue-900">{stats.paid}</div>
-            <div className="text-sm text-blue-700">Paid</div>
-          </div>
-          <div className="bg-yellow-50 rounded-lg border-2 border-yellow-200 p-4">
-            <div className="text-2xl font-bold text-yellow-900">{stats.unpaid}</div>
-            <div className="text-sm text-yellow-700">Unpaid</div>
-          </div>
-          <div className="bg-orange-50 rounded-lg border-2 border-orange-200 p-4">
-            <div className="text-2xl font-bold text-orange-900">{stats.overdue}</div>
-            <div className="text-sm text-orange-700">Overdue</div>
+        <div className="rounded-3xl bg-gradient-to-r from-violet-800 via-purple-700 to-fuchsia-600 text-white p-6 lg:p-8 mb-6 shadow-[0_16px_40px_rgba(124,58,237,0.35)]">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 className="text-3xl lg:text-4xl font-black">👑 Super Admin Panel</h1>
+              <p className="text-white/85 mt-1 font-semibold">NextTable-এর সব client এক জায়গায় — Mahraat IT</p>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => router.push('/admin/create-client')}
+                className="px-5 py-3 bg-white text-violet-800 rounded-2xl font-black shadow hover:scale-[1.02] transition"
+              >
+                ➕ নতুন Client
+              </button>
+              <Link href="/dashboard" className="px-5 py-3 bg-white/15 text-white rounded-2xl font-bold backdrop-blur hover:bg-white/25 transition">
+                ← App-এ ফিরো
+              </Link>
+            </div>
           </div>
         </div>
 
-        {/* Actions */}
-        <div className="mb-6 flex gap-4">
-          <button
-            onClick={() => router.push('/admin/create-client')}
-            className="px-6 py-3 bg-emerald-500 text-white rounded-lg font-bold hover:bg-emerald-600"
-          >
-            ➕ Create New Client
-          </button>
-          <button
-            onClick={() => loadClients()}
-            className="px-6 py-3 bg-slate-200 rounded-lg font-bold hover:bg-slate-300"
-          >
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 lg:gap-4 mb-6">
+          {statCards.map(c => (
+            <div key={c.label} className={`bg-gradient-to-br ${c.grad} text-white rounded-2xl p-4 shadow-lg`}>
+              <div className="text-2xl mb-1">{c.icon}</div>
+              <div className="text-2xl lg:text-3xl font-black">{c.value}</div>
+              <div className="text-xs font-bold text-white/85 uppercase tracking-wide">{c.label}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex gap-2 mb-4">
+          <input
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="🔍 Restaurant / owner / email খুঁজো…"
+            className="flex-1 min-w-0 px-4 py-3 rounded-2xl border-2 border-violet-200 bg-white font-semibold text-slate-900 focus:outline-none focus:border-violet-500"
+          />
+          <button onClick={loadClients} className="px-5 py-3 bg-violet-100 text-violet-800 rounded-2xl font-bold hover:bg-violet-200">
             🔄 Refresh
           </button>
         </div>
 
-        {/* Clients Table */}
-        <div className="bg-white rounded-xl border-2 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-slate-100">
-                <tr>
-                  <th className="px-4 py-3 text-left text-sm font-bold">Restaurant</th>
-                  <th className="px-4 py-3 text-left text-sm font-bold">Owner</th>
-                  <th className="px-4 py-3 text-left text-sm font-bold">Status</th>
-                  <th className="px-4 py-3 text-left text-sm font-bold">Payment</th>
-                  <th className="px-4 py-3 text-left text-sm font-bold">Duration</th>
-                  <th className="px-4 py-3 text-left text-sm font-bold">Next Due</th>
-                  <th className="px-4 py-3 text-left text-sm font-bold">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {clients.map((client) => (
-                  <tr key={client.id} className={!client.is_active ? 'bg-red-50 text-slate-800' : 'text-slate-800'}>
-                    <td className="px-4 py-3">
-                      <div className="font-bold">{client.restaurant_name}</div>
-                      <div className="text-sm text-slate-500">
-                        {client.plan_name} - ৳{client.monthly_fee}/mo
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="text-sm">{client.owner_name}</div>
-                      <div className="text-xs text-slate-500">{client.owner_email}</div>
-                    </td>
-                    <td className="px-4 py-3">
-                      {client.is_active ? (
-                        <span className="px-2 py-1 bg-emerald-100 text-emerald-900 rounded text-xs font-bold">✅ Active</span>
-                      ) : (
-                        <span className="px-2 py-1 bg-red-100 text-red-900 rounded text-xs font-bold">❌ Inactive</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      {client.payment_status === 'paid' && (
-                        <span className="px-2 py-1 bg-blue-100 text-blue-900 rounded text-xs font-bold">💰 Paid</span>
-                      )}
-                      {client.payment_status === 'unpaid' && (
-                        <span className="px-2 py-1 bg-yellow-100 text-yellow-900 rounded text-xs font-bold">⏳ Unpaid</span>
-                      )}
-                      {client.payment_status === 'overdue' && (
-                        <span className="px-2 py-1 bg-orange-100 text-orange-900 rounded text-xs font-bold">🚨 Overdue</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="text-sm font-bold">{client.days_running} days</div>
-                      <div className="text-xs text-slate-500">
-                        Since {new Date(client.start_date).toLocaleDateString('en-BD')}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className={`text-sm font-bold ${client.days_until_due < 0 ? 'text-red-600' : ''}`}>
-                        {client.days_until_due < 0
-                          ? `${Math.abs(client.days_until_due)} days overdue`
-                          : `${client.days_until_due} days left`}
-                      </div>
-                      <div className="text-xs text-slate-500">
-                        {new Date(client.next_payment_due).toLocaleDateString('en-BD')}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          onClick={() => toggleActiveStatus(client.id, client.is_active)}
-                          className={`px-3 py-1 rounded text-xs font-bold ${
-                            client.is_active
-                              ? 'bg-red-100 text-red-900 hover:bg-red-200'
-                              : 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200'
-                          }`}
-                        >
-                          {client.is_active ? '🔒 Deactivate' : '✅ Activate'}
-                        </button>
-                        {client.payment_status !== 'paid' && (
-                          <button
-                            onClick={() => markAsPaid(client.id)}
-                            className="px-3 py-1 bg-blue-100 text-blue-900 rounded text-xs font-bold hover:bg-blue-200"
-                          >
-                            💰 Mark Paid
-                          </button>
-                        )}
-                      </div>
-                      <input
-                        type="text"
-                        placeholder="Notes..."
-                        defaultValue={client.notes ?? ''}
-                        onBlur={(e) => updateNotes(client.id, e.target.value)}
-                        className="mt-2 w-full min-w-[120px] px-2 py-1 text-xs border rounded"
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        {error && (
+          <div className="mb-4 p-4 rounded-2xl bg-rose-50 border-2 border-rose-200 text-rose-700 font-semibold">
+            ⚠️ {error}
           </div>
-        </div>
+        )}
 
-        {clients.length === 0 && (
-          <div className="text-center py-12 text-slate-500">
-            No clients yet. Run the migration{' '}
-            <code className="bg-slate-100 px-1 rounded">003_client_subscriptions.sql</code>{' '}
-            in Supabase, then create your first client from Create New Client.
+        {filtered.length === 0 ? (
+          <div className="text-center py-16 bg-white rounded-3xl border-2 border-dashed border-violet-200">
+            <div className="text-6xl mb-3">🏪</div>
+            <p className="font-black text-slate-800 text-lg">এখনো কোনো client নেই</p>
+            <p className="text-slate-500 font-semibold mt-1">প্রথম restaurant client তৈরি করো</p>
+            <button
+              onClick={() => router.push('/admin/create-client')}
+              className="mt-5 px-6 py-3 bg-gradient-to-r from-violet-600 to-purple-500 text-white rounded-2xl font-black shadow-lg"
+            >
+              ➕ প্রথম Client বানাও
+            </button>
+          </div>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {filtered.map(client => (
+              <div
+                key={client.id}
+                className={`bg-white rounded-3xl border-2 p-5 shadow-sm ${client.is_active ? 'border-violet-100' : 'border-rose-200 opacity-80'}`}
+              >
+                <div className="flex items-start justify-between gap-2 mb-3">
+                  <div className="min-w-0">
+                    <div className="font-black text-lg text-slate-900 truncate">🏪 {client.restaurant_name}</div>
+                    <div className="text-sm text-slate-500 font-semibold truncate">{client.owner_name} · {client.owner_email}</div>
+                  </div>
+                  {client.is_active
+                    ? <span className="px-2.5 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-black whitespace-nowrap">✅ Active</span>
+                    : <span className="px-2.5 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-black whitespace-nowrap">🔒 Suspended</span>}
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 text-center mb-4">
+                  <div className="bg-violet-50 rounded-xl py-2">
+                    <div className="font-black text-violet-800">{client.plan_name}</div>
+                    <div className="text-[11px] font-bold text-slate-500 uppercase">Plan</div>
+                  </div>
+                  <div className="bg-sky-50 rounded-xl py-2">
+                    <div className="font-black text-sky-800">৳{Number(client.monthly_fee).toLocaleString()}</div>
+                    <div className="text-[11px] font-bold text-slate-500 uppercase">/ মাস</div>
+                  </div>
+                  <div className={`rounded-xl py-2 ${client.days_until_due < 0 ? 'bg-rose-50' : client.days_until_due <= 7 ? 'bg-amber-50' : 'bg-emerald-50'}`}>
+                    <div className={`font-black ${client.days_until_due < 0 ? 'text-rose-700' : client.days_until_due <= 7 ? 'text-amber-700' : 'text-emerald-700'}`}>
+                      {client.days_until_due < 0 ? `${Math.abs(client.days_until_due)}d overdue` : `${client.days_until_due}d বাকি`}
+                    </div>
+                    <div className="text-[11px] font-bold text-slate-500 uppercase">Next Due</div>
+                  </div>
+                </div>
+
+                <div className="text-xs font-semibold text-slate-500 mb-3">
+                  {client.days_running} দিন চলছে · শুরু {new Date(client.start_date).toLocaleDateString('en-BD')}
+                  {client.last_payment_date && <> · শেষ payment {new Date(client.last_payment_date).toLocaleDateString('en-BD')}</>}
+                </div>
+
+                <div className="flex gap-2 mb-3">
+                  <select
+                    defaultValue={client.plan_name}
+                    onChange={e => patch(client.id, { plan_name: e.target.value }, '📦 Plan বদলানো হয়েছে')}
+                    className="flex-1 min-w-0 px-3 py-2 rounded-xl border-2 border-slate-200 font-bold text-slate-800 bg-white"
+                  >
+                    {['Trial', 'Starter', 'Classic', 'Gold', 'Signature', 'Infinite'].map(p => (
+                      <option key={p} value={p}>{p}</option>
+                    ))}
+                  </select>
+                  <input
+                    type="number"
+                    defaultValue={client.monthly_fee}
+                    placeholder="৳/মাস"
+                    onBlur={e => {
+                      const v = Number(e.target.value)
+                      if (!Number.isNaN(v) && v !== Number(client.monthly_fee)) {
+                        patch(client.id, { monthly_fee: v }, '💰 মাসিক ফি বদলানো হয়েছে')
+                      }
+                    }}
+                    className="w-28 px-3 py-2 rounded-xl border-2 border-slate-200 font-bold text-slate-800"
+                  />
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => markPaid(client.id)}
+                    className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-black shadow"
+                  >
+                    💰 Paid করো
+                  </button>
+                  <button
+                    onClick={() => patch(client.id, { is_active: !client.is_active }, client.is_active ? '🔒 Client suspend করা হয়েছে' : '✅ Client activate করা হয়েছে')}
+                    className={`flex-1 py-2.5 rounded-xl font-black ${client.is_active ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}`}
+                  >
+                    {client.is_active ? '🔒 Suspend' : '✅ Activate'}
+                  </button>
+                </div>
+
+                <input
+                  type="text"
+                  placeholder="📝 Note লিখো…"
+                  defaultValue={client.notes ?? ''}
+                  onBlur={e => {
+                    if (e.target.value !== (client.notes ?? '')) patch(client.id, { notes: e.target.value }, '📝 Note সেভ হয়েছে')
+                  }}
+                  className="mt-3 w-full px-3 py-2 text-sm border-2 border-slate-100 rounded-xl font-semibold text-slate-700"
+                />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {toast && (
+          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900 text-white font-bold shadow-2xl whitespace-nowrap">
+            {toast}
           </div>
         )}
       </div>
