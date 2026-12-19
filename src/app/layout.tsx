@@ -6,6 +6,7 @@ import "@fontsource-variable/outfit";
 import { SupabaseProvider } from "@/contexts/SupabaseContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import OfflineBanner from "@/components/OfflineBanner";
+import OrderAlert from "@/components/OrderAlert";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default function RootLayout({
           <AuthProvider>
             {children}
             <OfflineBanner />
+            <OrderAlert />
           </AuthProvider>
         </SupabaseProvider>
       </body>
